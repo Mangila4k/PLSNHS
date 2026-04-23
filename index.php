@@ -480,11 +480,6 @@
                     <h3>Secure System</h3>
                     <p>Your data is protected with industry-standard security</p>
                 </div>
-                <div class="feature-card">
-                    <div class="feature-icon">📱</div>
-                    <h3>Mobile Friendly</h3>
-                    <p>Access the system anytime, anywhere on any device</p>
-                </div>
             </div>
         </div>
     </section>

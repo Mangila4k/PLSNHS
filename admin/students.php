@@ -279,7 +279,6 @@ $grade_levels = $grade_levels_stmt->fetchAll(PDO::FETCH_ASSOC);
                 <h1>Students Management</h1>
                 <p>Manage student accounts and enrollment records</p>
             </div>
-            <a href="add_student.php" class="btn-add"><i class="fas fa-plus-circle"></i> Add New Student</a>
         </div>
 
         <?php if($success_message): ?>

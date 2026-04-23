@@ -30,23 +30,44 @@ if(isset($_SESSION['error_message'])) {
     unset($_SESSION['error_message']);
 }
 
-// Handle add subject
+// ============================================
+// HANDLE ADD SUBJECT - WITH STRAND VALIDATION
+// ============================================
 if(isset($_POST['add_subject'])) {
     $subject_name = trim($_POST['subject_name']);
     $grade_id = $_POST['grade_id'];
     $description = trim($_POST['description']);
+    $strand = isset($_POST['strand']) ? trim($_POST['strand']) : '';
     
     if(empty($subject_name) || empty($grade_id)) {
         $error_message = "Please fill in all required fields.";
-    } else {
+    } 
+    // Check strand requirement for Grade 11-12 (IDs 5 and 6)
+    else if(($grade_id == 5 || $grade_id == 6) && empty($strand)) {
+        $error_message = "Strand is required for Senior High School subjects (Grades 11-12). Please select TVL-Cookery, HUMMS, or GAS.";
+    }
+    else {
         try {
-            $check = $conn->prepare("SELECT id FROM subjects WHERE subject_name = ? AND grade_id = ?");
-            $check->execute([$subject_name, $grade_id]);
-            if($check->rowCount() > 0) {
-                $error_message = "Subject with this name already exists for this grade level.";
+            // Check if subject already exists (with strand for SHS)
+            if($grade_id == 5 || $grade_id == 6) {
+                $check = $conn->prepare("SELECT id FROM subjects WHERE subject_name = ? AND grade_id = ? AND strand = ?");
+                $check->execute([$subject_name, $grade_id, $strand]);
             } else {
-                $insert = $conn->prepare("INSERT INTO subjects (subject_name, grade_id, description) VALUES (?, ?, ?)");
-                $insert->execute([$subject_name, $grade_id, $description]);
+                $check = $conn->prepare("SELECT id FROM subjects WHERE subject_name = ? AND grade_id = ?");
+                $check->execute([$subject_name, $grade_id]);
+            }
+            
+            if($check->rowCount() > 0) {
+                $error_message = "Subject with this name already exists for this grade level" . (($grade_id == 5 || $grade_id == 6) ? " and strand." : ".");
+            } else {
+                // Insert with or without strand
+                if($grade_id == 5 || $grade_id == 6) {
+                    $insert = $conn->prepare("INSERT INTO subjects (subject_name, grade_id, description, strand) VALUES (?, ?, ?, ?)");
+                    $insert->execute([$subject_name, $grade_id, $description, $strand]);
+                } else {
+                    $insert = $conn->prepare("INSERT INTO subjects (subject_name, grade_id, description) VALUES (?, ?, ?)");
+                    $insert->execute([$subject_name, $grade_id, $description]);
+                }
                 $success_message = "Subject added successfully!";
             }
         } catch(PDOException $e) {
@@ -55,23 +76,38 @@ if(isset($_POST['add_subject'])) {
     }
 }
 
-// Handle edit subject
+// ============================================
+// HANDLE EDIT SUBJECT - WITH STRAND VALIDATION
+// ============================================
 if(isset($_POST['edit_subject'])) {
     $subject_id = $_POST['subject_id'];
     $subject_name = trim($_POST['subject_name']);
     $grade_id = $_POST['grade_id'];
     $description = trim($_POST['description']);
+    $strand = isset($_POST['strand']) ? trim($_POST['strand']) : '';
     
-    try {
-        $update = $conn->prepare("UPDATE subjects SET subject_name = ?, grade_id = ?, description = ? WHERE id = ?");
-        $update->execute([$subject_name, $grade_id, $description, $subject_id]);
-        $success_message = "Subject updated successfully!";
-    } catch(PDOException $e) {
-        $error_message = "Error: " . $e->getMessage();
+    // Check strand requirement for Grade 11-12
+    if(($grade_id == 5 || $grade_id == 6) && empty($strand)) {
+        $error_message = "Strand is required for Senior High School subjects. Please select TVL-Cookery, HUMMS, or GAS.";
+    } else {
+        try {
+            if($grade_id == 5 || $grade_id == 6) {
+                $update = $conn->prepare("UPDATE subjects SET subject_name = ?, grade_id = ?, description = ?, strand = ? WHERE id = ?");
+                $update->execute([$subject_name, $grade_id, $description, $strand, $subject_id]);
+            } else {
+                $update = $conn->prepare("UPDATE subjects SET subject_name = ?, grade_id = ?, description = ? WHERE id = ?");
+                $update->execute([$subject_name, $grade_id, $description, $subject_id]);
+            }
+            $success_message = "Subject updated successfully!";
+        } catch(PDOException $e) {
+            $error_message = "Error: " . $e->getMessage();
+        }
     }
 }
 
-// Handle delete action
+// ============================================
+// HANDLE DELETE SUBJECT
+// ============================================
 if(isset($_GET['delete'])) {
     $delete_id = $_GET['delete'];
     
@@ -89,11 +125,13 @@ if(isset($_GET['delete'])) {
     }
 }
 
-// Get filter parameters
+// ============================================
+// GET FILTER PARAMETERS
+// ============================================
 $grade_filter = isset($_GET['grade']) ? $_GET['grade'] : '';
 $search_query = isset($_GET['search']) ? $_GET['search'] : '';
 
-// Build the query (REMOVED attendance subquery)
+// Build the query
 $query = "
     SELECT s.*, g.grade_name, g.id as grade_id
     FROM subjects s
@@ -155,9 +193,6 @@ $grade_counts_stmt = $conn->prepare($grade_count_query);
 $grade_counts_stmt->execute();
 $grade_counts = $grade_counts_stmt->fetchAll(PDO::FETCH_ASSOC);
 
-// REMOVED attendance query - set to 0
-$with_attendance = 0;
-
 // Calculate JHS and SHS counts
 $jhs_count = 0;
 $shs_count = 0;
@@ -182,25 +217,38 @@ foreach($grade_counts as $gc) {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Base CSS -->
     <link rel="stylesheet" href="css/base.css">
-    <!-- Subjects Page Specific CSS -->
+    <!-- Subjects CSS -->
     <link rel="stylesheet" href="css/subjects.css">
     <style>
-        /* Additional styles for toggle functionality */
-        .grade-section-header {
-            cursor: pointer;
-            transition: background 0.3s ease;
+        /* Additional styles for strand badge */
+        .strand-badge {
+            display: inline-block;
+            background: rgba(216, 198, 65, 0.15);
+            color: #d8c641;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 5px;
         }
-        .toggle-icon {
-            transition: transform 0.3s ease;
+        .strand-badge i {
+            font-size: 10px;
+            margin-right: 3px;
         }
-        .grade-section-header .toggle-icon.rotated {
-            transform: rotate(180deg);
+        .description-text {
+            display: block;
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
         }
-        .grade-section-content {
-            transition: all 0.3s ease;
+        .form-hint {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
         }
-        .grade-section-content.collapsed {
-            display: none;
+        .form-hint i {
+            margin-right: 4px;
+            color: #0B4F2E;
         }
     </style>
 </head>
@@ -378,14 +426,25 @@ foreach($grade_counts as $gc) {
                                                 <div class="subject-icon"><i class="fas fa-book-open"></i></div>
                                                 <div class="subject-details">
                                                     <h4><?php echo htmlspecialchars($subject['subject_name']); ?></h4>
+                                                    <?php if(!empty($subject['strand'])): ?>
+                                                        <span class="strand-badge">
+                                                            <i class="fas fa-tag"></i> <?php echo htmlspecialchars($subject['strand']); ?>
+                                                        </span>
+                                                    <?php endif; ?>
                                                     <?php if(!empty($subject['description'])): ?>
-                                                        <span><?php echo htmlspecialchars(substr($subject['description'], 0, 50)); ?></span>
+                                                        <span class="description-text"><?php echo htmlspecialchars(substr($subject['description'], 0, 50)); ?></span>
                                                     <?php endif; ?>
                                                 </div>
                                             </div>
                                         </td>
                                         <td>
                                             <div class="action-btns">
+                                                <button onclick="viewSubject(<?php echo $subject['id']; ?>)" class="action-btn view" title="View">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button onclick="openEditModal(<?php echo $subject['id']; ?>)" class="action-btn edit" title="Edit">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
                                                 <a href="?delete=<?php echo $subject['id']; ?>" class="action-btn delete" onclick="return confirm('Delete this subject?')" title="Delete">
                                                     <i class="fas fa-trash"></i>
                                                 </a>
@@ -423,11 +482,11 @@ foreach($grade_counts as $gc) {
                 <div class="modal-body">
                     <div class="form-group">
                         <label>Subject Name *</label>
-                        <input type="text" name="subject_name" placeholder="e.g., Mathematics" required>
+                        <input type="text" name="subject_name" id="add_subject_name" placeholder="e.g., Mathematics" required>
                     </div>
                     <div class="form-group">
                         <label>Grade Level *</label>
-                        <select name="grade_id" required>
+                        <select name="grade_id" id="add_grade_id" required>
                             <option value="">Select Grade Level</option>
                             <?php foreach($grade_levels as $grade): ?>
                                 <?php if($grade['id'] >= 1 && $grade['id'] <= 6): ?>
@@ -436,6 +495,21 @@ foreach($grade_counts as $gc) {
                             <?php endforeach; ?>
                         </select>
                     </div>
+                    
+                    <!-- Strand Field - Only shown for Grades 11-12 -->
+                    <div class="form-group" id="add_strand_group" style="display: none;">
+                        <label>Strand * (for Senior High School)</label>
+                        <select name="strand" id="add_strand">
+                            <option value="">Select Strand</option>
+                            <option value="TVL-Cookery"> TVL - Cookery</option>
+                            <option value="HUMMS"> HUMMS - Humanities and Social Sciences</option>
+                            <option value="GAS"> GAS - General Academic Strand</option>
+                        </select>
+                        <div class="form-hint">
+                            <i class="fas fa-info-circle"></i> Strand is required for Grade 11 and Grade 12 subjects
+                        </div>
+                    </div>
+                    
                     <div class="form-group">
                         <label>Description (Optional)</label>
                         <textarea name="description" rows="3" placeholder="Brief description of the subject..."></textarea>
@@ -474,6 +548,18 @@ foreach($grade_counts as $gc) {
                             <?php endforeach; ?>
                         </select>
                     </div>
+                    
+                    <!-- Strand Field - Only shown for Grades 11-12 -->
+                    <div class="form-group" id="edit_strand_group" style="display: none;">
+                        <label>Strand * (for Senior High School)</label>
+                        <select name="strand" id="edit_strand">
+                            <option value="">Select Strand</option>
+                            <option value="TVL-Cookery"> TVL - Cookery</option>
+                            <option value="HUMMS"> HUMMS - Humanities and Social Sciences</option>
+                            <option value="GAS"> GAS - General Academic Strand</option>
+                        </select>
+                    </div>
+                    
                     <div class="form-group">
                         <label>Description</label>
                         <textarea name="description" id="edit_description" rows="3"></textarea>
@@ -505,114 +591,6 @@ foreach($grade_counts as $gc) {
 
     <!-- JavaScript -->
     <script>
-        // Toggle grade section function - FIXED
-        function toggleGradeSection(element) {
-            const gradeSection = element.closest('.grade-section');
-            const content = gradeSection.querySelector('.grade-section-content');
-            const icon = element.querySelector('.toggle-icon');
-            
-            if (content.classList.contains('collapsed')) {
-                content.classList.remove('collapsed');
-                if (icon) {
-                    icon.classList.remove('rotated');
-                }
-            } else {
-                content.classList.add('collapsed');
-                if (icon) {
-                    icon.classList.add('rotated');
-                }
-            }
-        }
-        
-        // Modal functions
-        function openAddModal() {
-            document.getElementById('addModal').style.display = 'flex';
-        }
-        
-        function closeAddModal() {
-            document.getElementById('addModal').style.display = 'none';
-        }
-        
-        function openEditModal(id, name, gradeId, description) {
-            document.getElementById('edit_subject_id').value = id;
-            document.getElementById('edit_subject_name').value = name;
-            document.getElementById('edit_grade_id').value = gradeId;
-            document.getElementById('edit_description').value = description || '';
-            document.getElementById('editModal').style.display = 'flex';
-        }
-        
-        function closeEditModal() {
-            document.getElementById('editModal').style.display = 'none';
-        }
-        
-        function openViewModal(subject) {
-            const viewContent = document.getElementById('viewContent');
-            viewContent.innerHTML = `
-                <div class="view-details">
-                    <div class="view-item"><strong>Subject Name:</strong> ${subject.subject_name}</div>
-                    <div class="view-item"><strong>Grade Level:</strong> ${subject.grade_name}</div>
-                    <div class="view-item"><strong>Description:</strong> ${subject.description || 'No description provided.'}</div>
-                </div>
-            `;
-            document.getElementById('viewModal').style.display = 'flex';
-        }
-        
-        function closeViewModal() {
-            document.getElementById('viewModal').style.display = 'none';
-        }
-        
-        // Mobile menu toggle
-        const menuToggle = document.getElementById('menuToggle');
-        const sidebar = document.getElementById('sidebar');
-        
-        if (menuToggle) {
-            menuToggle.addEventListener('click', () => {
-                sidebar.classList.toggle('active');
-            });
-        }
-        
-        document.addEventListener('click', (e) => {
-            if (window.innerWidth <= 768) {
-                if (sidebar && menuToggle) {
-                    if (!sidebar.contains(e.target) && !menuToggle.contains(e.target)) {
-                        sidebar.classList.remove('active');
-                    }
-                }
-            }
-        });
-        
-        // Auto-hide alerts after 5 seconds
-        setTimeout(function() {
-            const alerts = document.querySelectorAll('.alert');
-            alerts.forEach(alert => {
-                alert.style.opacity = '0';
-                alert.style.transition = 'opacity 0.3s';
-                setTimeout(() => {
-                    if (alert.parentNode) alert.remove();
-                }, 300);
-            });
-        }, 5000);
-        
-        // Search input auto-submit
-        const searchInput = document.getElementById('searchInput');
-        if (searchInput) {
-            let typingTimer;
-            searchInput.addEventListener('keyup', function() {
-                clearTimeout(typingTimer);
-                typingTimer = setTimeout(() => {
-                    document.getElementById('filterForm').submit();
-                }, 500);
-            });
-        }
-        
-        // Grade filter auto-submit
-        const gradeSelect = document.getElementById('gradeSelect');
-        if (gradeSelect) {
-            gradeSelect.addEventListener('change', function() {
-                document.getElementById('filterForm').submit();
-            });
-        }
-        
         // Pass PHP data to JavaScript
         const subjectData = {
             subjects: <?php echo json_encode($subjects); ?>,
@@ -625,32 +603,265 @@ foreach($grade_counts as $gc) {
             ?>
         };
         
-        // Close modals when clicking outside
-        window.onclick = function(event) {
-            const addModal = document.getElementById('addModal');
-            const editModal = document.getElementById('editModal');
-            const viewModal = document.getElementById('viewModal');
+        // ============================================
+        // TOGGLE GRADE SECTION FUNCTION
+        // ============================================
+        function toggleGradeSection(element) {
+            const gradeSection = element.closest('.grade-section');
+            const content = gradeSection.querySelector('.grade-section-content');
+            const icon = element.querySelector('.toggle-icon');
             
-            if (event.target === addModal) {
-                addModal.style.display = 'none';
-            }
-            if (event.target === editModal) {
-                editModal.style.display = 'none';
-            }
-            if (event.target === viewModal) {
-                viewModal.style.display = 'none';
+            if (content.classList.contains('collapsed')) {
+                content.classList.remove('collapsed');
+                if (icon) icon.classList.remove('rotated');
+            } else {
+                content.classList.add('collapsed');
+                if (icon) icon.classList.add('rotated');
             }
         }
         
-        // Initialize - keep all sections expanded by default
+        // ============================================
+        // STRAND FIELD TOGGLE FUNCTIONS
+        // ============================================
+        function toggleAddStrandField() {
+            const gradeSelect = document.getElementById('add_grade_id');
+            const strandGroup = document.getElementById('add_strand_group');
+            const strandSelect = document.getElementById('add_strand');
+            
+            if (gradeSelect && strandGroup) {
+                const gradeId = parseInt(gradeSelect.value);
+                if (gradeId === 5 || gradeId === 6) {
+                    strandGroup.style.display = 'block';
+                    if (strandSelect) strandSelect.required = true;
+                } else {
+                    strandGroup.style.display = 'none';
+                    if (strandSelect) {
+                        strandSelect.required = false;
+                        strandSelect.value = '';
+                    }
+                }
+            }
+        }
+        
+        function toggleEditStrandField() {
+            const gradeSelect = document.getElementById('edit_grade_id');
+            const strandGroup = document.getElementById('edit_strand_group');
+            const strandSelect = document.getElementById('edit_strand');
+            
+            if (gradeSelect && strandGroup) {
+                const gradeId = parseInt(gradeSelect.value);
+                if (gradeId === 5 || gradeId === 6) {
+                    strandGroup.style.display = 'block';
+                    if (strandSelect) strandSelect.required = true;
+                } else {
+                    strandGroup.style.display = 'none';
+                    if (strandSelect) {
+                        strandSelect.required = false;
+                        strandSelect.value = '';
+                    }
+                }
+            }
+        }
+        
+        // ============================================
+        // MODAL FUNCTIONS
+        // ============================================
+        function openAddModal() {
+            document.getElementById('addModal').style.display = 'flex';
+            const form = document.getElementById('addSubjectForm');
+            if (form) form.reset();
+            const strandGroup = document.getElementById('add_strand_group');
+            if (strandGroup) strandGroup.style.display = 'none';
+        }
+        
+        function closeAddModal() {
+            document.getElementById('addModal').style.display = 'none';
+        }
+        
+        function openEditModal(id) {
+            const subject = subjectData.subjects.find(s => s.id == id);
+            if (subject) {
+                document.getElementById('edit_subject_id').value = subject.id;
+                document.getElementById('edit_subject_name').value = subject.subject_name;
+                document.getElementById('edit_grade_id').value = subject.grade_id;
+                document.getElementById('edit_description').value = subject.description || '';
+                
+                const strandSelect = document.getElementById('edit_strand');
+                const strandGroup = document.getElementById('edit_strand_group');
+                
+                if (subject.strand && strandSelect) {
+                    strandSelect.value = subject.strand;
+                } else if (strandSelect) {
+                    strandSelect.value = '';
+                }
+                
+                const gradeId = parseInt(subject.grade_id);
+                if (strandGroup) {
+                    if (gradeId === 5 || gradeId === 6) {
+                        strandGroup.style.display = 'block';
+                        if (strandSelect) strandSelect.required = true;
+                    } else {
+                        strandGroup.style.display = 'none';
+                        if (strandSelect) strandSelect.required = false;
+                    }
+                }
+                
+                document.getElementById('editModal').style.display = 'flex';
+            }
+        }
+        
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+        
+        function viewSubject(id) {
+            const subject = subjectData.subjects.find(s => s.id == id);
+            if (subject) {
+                const gradeName = subjectData.gradeLevels[subject.grade_id] || 'Unknown';
+                let strandHtml = '';
+                if (subject.strand) {
+                    strandHtml = `
+                        <div class="form-group">
+                            <label>Strand</label>
+                            <p style="background: #f8f9fa; padding: 10px; border-radius: 8px;">
+                                <i class="fas fa-tag"></i> ${escapeHtml(subject.strand)}
+                            </p>
+                        </div>
+                    `;
+                }
+                
+                document.getElementById('viewContent').innerHTML = `
+                    <div class="form-group">
+                        <label>Subject Name</label>
+                        <p style="background: #f8f9fa; padding: 10px; border-radius: 8px;">${escapeHtml(subject.subject_name)}</p>
+                    </div>
+                    <div class="form-group">
+                        <label>Grade Level</label>
+                        <p style="background: #f8f9fa; padding: 10px; border-radius: 8px;">${escapeHtml(gradeName)}</p>
+                    </div>
+                    ${strandHtml}
+                    <div class="form-group">
+                        <label>Description</label>
+                        <p style="background: #f8f9fa; padding: 10px; border-radius: 8px;">${escapeHtml(subject.description) || 'No description provided.'}</p>
+                    </div>
+                `;
+                document.getElementById('viewModal').style.display = 'flex';
+            }
+        }
+        
+        function closeViewModal() {
+            document.getElementById('viewModal').style.display = 'none';
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // ============================================
+        // FORM VALIDATION
+        // ============================================
+        document.getElementById('addSubjectForm')?.addEventListener('submit', function(e) {
+            const gradeId = document.getElementById('add_grade_id')?.value;
+            const strand = document.getElementById('add_strand')?.value;
+            
+            if (gradeId == 5 || gradeId == 6) {
+                if (!strand) {
+                    e.preventDefault();
+                    alert('Strand is required for Senior High School subjects (Grades 11-12). Please select TVL-Cookery, HUMMS, or GAS.');
+                    return false;
+                }
+            }
+            return true;
+        });
+        
+        document.getElementById('editSubjectForm')?.addEventListener('submit', function(e) {
+            const gradeId = document.getElementById('edit_grade_id')?.value;
+            const strand = document.getElementById('edit_strand')?.value;
+            
+            if (gradeId == 5 || gradeId == 6) {
+                if (!strand) {
+                    e.preventDefault();
+                    alert('Strand is required for Senior High School subjects (Grades 11-12). Please select TVL-Cookery, HUMMS, or GAS.');
+                    return false;
+                }
+            }
+            return true;
+        });
+        
+        // ============================================
+        // EVENT LISTENERS
+        // ============================================
         document.addEventListener('DOMContentLoaded', function() {
-            const contents = document.querySelectorAll('.grade-section-content');
-            contents.forEach(content => {
+            // Auto-hide alerts
+            setTimeout(() => {
+                document.querySelectorAll('.alert').forEach(alert => {
+                    alert.style.opacity = '0';
+                    alert.style.transition = 'opacity 0.3s';
+                    setTimeout(() => {
+                        if (alert.parentNode) alert.remove();
+                    }, 300);
+                });
+            }, 5000);
+            
+            // Add event listeners for strand toggles
+            const addGradeSelect = document.getElementById('add_grade_id');
+            if (addGradeSelect) {
+                addGradeSelect.addEventListener('change', toggleAddStrandField);
+            }
+            
+            const editGradeSelect = document.getElementById('edit_grade_id');
+            if (editGradeSelect) {
+                editGradeSelect.addEventListener('change', toggleEditStrandField);
+            }
+            
+            // Grade filter auto-submit
+            const gradeSelect = document.getElementById('gradeSelect');
+            if (gradeSelect) {
+                gradeSelect.addEventListener('change', function() {
+                    document.getElementById('filterForm').submit();
+                });
+            }
+            
+            // Search debounce
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                let typingTimer;
+                searchInput.addEventListener('keyup', function() {
+                    clearTimeout(typingTimer);
+                    typingTimer = setTimeout(() => {
+                        document.getElementById('filterForm').submit();
+                    }, 500);
+                });
+            }
+            
+            // Mobile menu toggle
+            const menuToggle = document.getElementById('menuToggle');
+            const sidebar = document.getElementById('sidebar');
+            if (menuToggle && sidebar) {
+                menuToggle.addEventListener('click', () => {
+                    sidebar.classList.toggle('active');
+                });
+            }
+            
+            // Close modals when clicking outside
+            window.onclick = function(event) {
+                const addModal = document.getElementById('addModal');
+                const editModal = document.getElementById('editModal');
+                const viewModal = document.getElementById('viewModal');
+                
+                if (event.target === addModal) addModal.style.display = 'none';
+                if (event.target === editModal) editModal.style.display = 'none';
+                if (event.target === viewModal) viewModal.style.display = 'none';
+            }
+            
+            // Initialize all grade sections as expanded
+            document.querySelectorAll('.grade-section-content').forEach(content => {
                 content.classList.remove('collapsed');
             });
-            
-            const icons = document.querySelectorAll('.toggle-icon');
-            icons.forEach(icon => {
+            document.querySelectorAll('.toggle-icon').forEach(icon => {
                 icon.classList.remove('rotated');
             });
         });

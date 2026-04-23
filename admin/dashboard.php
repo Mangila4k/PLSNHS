@@ -836,44 +836,6 @@ foreach($profile_updates_list as $update) {
             </div>
         </div>
 
-        <!-- Messages -->
-        <div class="card">
-            <div class="card-header">
-                <h3><i class="fas fa-envelope"></i> Messages</h3>
-                <span class="badge-count"><?php echo $total_messages; ?> messages</span>
-            </div>
-            <div class="table-container">
-                <?php if(count($messages_list) > 0): ?>
-                    <table class="data-table">
-                        <thead>
-                            <tr><th>From</th><th>Role</th><th>Message</th><th>Date</th></tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach($messages_list as $message): ?>
-                                <tr>
-                                    <td>
-                                        <div class="user-info">
-                                            <?php if(!empty($message['profile_picture']) && file_exists("../" . $message['profile_picture'])): ?>
-                                                <div class="user-avatar-img"><img src="../<?php echo $message['profile_picture']; ?>?t=<?php echo time(); ?>" alt="Profile"></div>
-                                            <?php else: ?>
-                                                <div class="user-avatar"><?php echo strtoupper(substr($message['fullname'], 0, 1)); ?></div>
-                                            <?php endif; ?>
-                                            <div class="user-details"><strong><?php echo htmlspecialchars($message['fullname']); ?></strong><small><?php echo htmlspecialchars($message['email']); ?></small></div>
-                                        </div>
-                                    </div>
-                                    <td><span class="role-badge role-<?php echo strtolower($message['role']); ?>"><?php echo $message['role']; ?></span></div>
-                                    <td><?php echo htmlspecialchars(substr($message['message'], 0, 100)); ?>...</div>
-                                    <td><?php echo date('M d, Y h:i A', strtotime($message['created_at'])); ?></div>
-                                </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                <?php else: ?>
-                    <div class="empty-state"><i class="fas fa-envelope"></i><p>No messages yet</p></div>
-                <?php endif; ?>
-            </div>
-        </div>
-
         <!-- All Users Activity -->
         <div class="card">
             <div class="card-header">

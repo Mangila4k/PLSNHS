@@ -742,13 +742,9 @@ if(isset($_POST['login'])){
                 </div>
                 
                 <ul class="programs-list">
-                    <li><strong>STEM</strong> - Science, Technology, Engineering, Mathematics</li>
-                    <li><strong>ABM</strong> - Accountancy, Business, Management</li>
+                    <li><strong>TVL</strong> - Technical Vocational Livelihood (Cookery)</li>
                     <li><strong>HUMSS</strong> - Humanities and Social Sciences</li>
                     <li><strong>GAS</strong> - General Academic Strand</li>
-                    <li><strong>ICT</strong> - Information and Communications Technology</li>
-                    <li><strong>HE</strong> - Home Economics</li>
-                    <li><strong>IA</strong> - Industrial Arts</li>
                 </ul>
                 
                 <div class="address">

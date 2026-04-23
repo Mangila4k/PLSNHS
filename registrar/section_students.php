@@ -448,9 +448,6 @@ $available_count = count($available_students);
             <a href="sections.php" class="btn-secondary">
                 <i class="fas fa-arrow-left"></i> Back to Sections
             </a>
-            <a href="section_schedule.php?id=<?php echo $section_id; ?>" class="btn-primary">
-                <i class="fas fa-calendar-alt"></i> View Schedule
-            </a>
         </div>
     </main>
 
