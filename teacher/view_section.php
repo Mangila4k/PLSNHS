@@ -550,7 +550,5 @@ $current_page = 'view_section';
             }
         });
     </script>
-    
-    <?php include('../includes/chatbot_widget_teacher.php'); ?>
 </body>
 </html>

@@ -44,15 +44,6 @@ if(isset($_GET['delete'])) {
             $delete_enrollments->execute([$delete_id]);
         }
         
-        // Check if student has attendance records
-        $check_attendance = $conn->prepare("SELECT id FROM attendance WHERE student_id = ?");
-        $check_attendance->execute([$delete_id]);
-        if($check_attendance->rowCount() > 0) {
-            // Delete attendance records first
-            $delete_attendance = $conn->prepare("DELETE FROM attendance WHERE student_id = ?");
-            $delete_attendance->execute([$delete_id]);
-        }
-        
         // Delete the student
         $delete = $conn->prepare("DELETE FROM users WHERE id = ? AND role = 'Student'");
         $delete->execute([$delete_id]);

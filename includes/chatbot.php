@@ -516,7 +516,7 @@ function removeTypingIndicator() {
 }
 
 function getStudentInfoResponse() {
-    return `👤 **YOUR STUDENT INFORMATION**\n\n` +
+    return ` YOUR STUDENT INFORMATION\n\n` +
            `━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
            `Full Name: ${studentData.name}\n` +
            `Student ID: ${studentData.id_number}\n` +
@@ -524,7 +524,7 @@ function getStudentInfoResponse() {
            `Gender: ${studentData.gender}\n` +
            `Email: ${studentData.email}\n` +
            `━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
-           `** ACADEMIC INFORMATION**\n` +
+           ` ACADEMIC INFORMATION\n` +
            `━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
            `Grade Level: ${studentData.grade}\n` +
            `Section: ${studentData.section}\n` +
@@ -533,14 +533,14 @@ function getStudentInfoResponse() {
            `School Year: ${studentData.school_year}\n` +
            `Enrollment Date: ${studentData.enrollment_date}\n` +
            `━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
-           `**📊 ACADEMIC PERFORMANCE**\n` +
+           ` ACADEMIC PERFORMANCE\n` +
            `━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
            `📖 Total Subjects: ${studentData.subjects_count}\n` +
            `✅ Completed Subjects: ${studentData.completed_subjects}\n` +
            `📊 Average Grade: ${studentData.average_grade}\n` +
            `🎯 Total Units: ${studentData.total_units}\n` +
            `━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
-           `**✅ ENROLLMENT STATUS**\n` +
+           ` ENROLLMENT STATUS\n` +
            `━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
            `📌 Status: ${studentData.status}\n` +
            `🎓 Student Type: ${studentData.student_type}\n\n` +
@@ -551,37 +551,37 @@ function getBotResponse(userMessage) {
     const msg = userMessage.toLowerCase();
     
     // Personal info related
-    if (msg.includes('my info') || msg.includes('my information') || msg.includes('who am i') || 
+    if (msg.includes('my info') || msg.includes('my information') || msg.includes('who am i') || msg.includes('info') || 
         msg.includes('show my') || msg.includes('my details') || msg.includes('tell me about myself')) {
         return getStudentInfoResponse();
     }
     
     // Grade level related
-    if (msg.includes('my grade') || msg.includes('what grade') || msg.includes('which grade') || 
+    if (msg.includes('my grade') || msg.includes('what grade') || msg.includes('which grade') || msg.includes('grade') || 
         msg.includes('what year') || msg.includes('grade level')) {
         return `You are currently in ${studentData.grade}.\n\nYour section is ${studentData.section} and your adviser is ${studentData.adviser}.`;
     }
     
     // Average grade related
-    if (msg.includes('my average') || msg.includes('my gpa') || msg.includes('average grade') || 
+    if (msg.includes('my average') || msg.includes('my gpa') || msg.includes('average grade') || msg.includes('gpa') || 
         msg.includes('what is my average') || msg.includes('my grades average')) {
         return `Your current overall average is ${studentData.average_grade}.\n\nYou have completed ${studentData.completed_subjects} out of ${studentData.subjects_count} subjects.`;
     }
     
     // Adviser related
-    if (msg.includes('my adviser') || msg.includes('who is my adviser') || msg.includes('adviser name') || 
+    if (msg.includes('my adviser') || msg.includes('who is my adviser') || msg.includes('adviser name') || msg.includes('adviser') || msg.includes('teacher') || 
         msg.includes('my teacher') || msg.includes('class adviser')) {
         return `Your adviser is ${studentData.adviser}.\n\nYou can contact them for academic concerns and guidance.`;
     }
     
     // Schedule related
-    if (msg.includes('my schedule') || msg.includes('class schedule') || msg.includes('time table') || 
+    if (msg.includes('my schedule') || msg.includes('class schedule') || msg.includes('time table') || msg.includes('sched') || 
         msg.includes('timetable') || msg.includes('what is my schedule') || msg.includes('when is my class')) {
         return `Your class schedule can be found in the "Class Schedule" section.\n\nYour Details:\n• Grade: ${studentData.grade}\n• Section: ${studentData.section}\n• Strand: ${studentData.strand}\n• Adviser: ${studentData.adviser}`;
     }
     
     // Subjects related
-    if (msg.includes('my subjects') || msg.includes('what subjects') || msg.includes('subjects i have') || 
+    if (msg.includes('my subjects') || msg.includes('what subjects') || msg.includes('subjects i have') || msg.includes('subject') || 
         msg.includes('what are my subjects') || msg.includes('subject list')) {
         return `You are currently enrolled in ${studentData.subjects_count} subjects for ${studentData.grade}.\n\nYou have completed ${studentData.completed_subjects} subjects with passing grades.`;
     }
@@ -593,7 +593,7 @@ function getBotResponse(userMessage) {
     }
     
     // Office hours
-    if (msg.includes('office hour') || msg.includes('school hour') || msg.includes('school hours') || 
+    if (msg.includes('office hour') || msg.includes('school hour') || msg.includes('school hours') || msg.includes('office') || 
         msg.includes('office hours') || msg.includes('contact') || msg.includes('school contact') || 
         msg.includes('phone') || msg.includes('telephone') || msg.includes('call')) {
         return `School Office Hours\n\n📅 Monday to Friday: 7:00 AM - 5:00 PM\n\nRegistrar's Office: 8:00 AM - 4:00 PM\nPrincipal's Office: 8:00 AM - 5:00 PM\n\n📍 Langtad, City of Naga, Cebu 6037\n📞 (032) 123-4567\n📧 info@plsshs.edu.ph`;
@@ -637,7 +637,7 @@ function getBotResponse(userMessage) {
     }
     
     // Default response
-    return `I'm here to help, ${studentData.first_name}! 😊\n\nYou can ask me about:\n• 📊 My Info - Your personal information\n• 📝 Enrollment - Enrollment status\n• 📅 Schedule - Class schedule\n• 📚 Grades - Your grades\n• ⏰ Office Hours - School contact\n\nWhat would you like to know?`;
+    return `Looks like that message got a bit scrambled 😅\n I'm here to help, ${studentData.first_name}! 😊\n\nYou can ask me about:\n• 📊 My Info - Your personal information\n• 📝 Enrollment - Enrollment status\n• 📅 Schedule - Class schedule\n• 📚 Grades - Your grades\n• ⏰ Office Hours - School contact\n\nWhat would you like to know?`;
 }
 
 function sendMessage() {

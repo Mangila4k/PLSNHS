@@ -490,7 +490,6 @@ foreach($profile_updates_list as $update) {
                 <div class="nav-section-title">MANAGEMENT</div>
                 <ul class="nav-items">
                     <li><a href="manage_accounts.php"><i class="fas fa-users-cog"></i> Accounts</a></li>
-                    <li><a href="attendance.php"><i class="fas fa-calendar-check"></i> Attendance</a></li>
                 </ul>
             </div>
             <div class="nav-section">
@@ -595,8 +594,6 @@ foreach($profile_updates_list as $update) {
                 <a href="add_student.php" class="action-card"><div class="action-icon"><i class="fas fa-user-plus"></i></div><div class="action-info"><h4>Add Student</h4><p>Enroll new student</p></div></a>
                 <a href="add_teacher.php" class="action-card"><div class="action-icon"><i class="fas fa-chalkboard-user"></i></div><div class="action-info"><h4>Add Teacher</h4><p>Hire new faculty</p></div></a>
                 <a href="create_section.php" class="action-card"><div class="action-icon"><i class="fas fa-layer-group"></i></div><div class="action-info"><h4>Create Section</h4><p>Add new class</p></div></a>
-                <a href="add_subject.php" class="action-card"><div class="action-icon"><i class="fas fa-book"></i></div><div class="action-info"><h4>Add Subject</h4><p>Create new course</p></div></a>
-            </div>
         </div>
 
         <!-- Recent Activities -->

@@ -505,6 +505,9 @@ $free_periods = $total_periods - $total_classes;
         </div>
     </div>
 
+    <!-- Include Chatbot Widget -->
+    <?php include('../includes/chatbot.php'); ?>
+
     <!-- Schedule JS -->
     <script src="js/schedule.js"></script>
     

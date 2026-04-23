@@ -59,7 +59,7 @@
 .avatar-overlay i { color: white; font-size: 28px; }
 
 .profile-name { font-size: 22px; font-weight: 700; margin: 15px 0 5px; }
-.profile-role { display: inline-block; padding: 5px 15px; background: linear-gradient(135deg, #fa709a, #fee140); color: white; border-radius: 20px; font-size: 14px; }
+.profile-role { display: inline-block; padding: 5px 15px; background: linear-gradient(135deg, #558f63ff, #558f63ff); color: white; border-radius: 20px; font-size: 14px; }
 
 .profile-stats {
     display: flex;

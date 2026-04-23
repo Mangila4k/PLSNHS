@@ -613,7 +613,6 @@ if(isset($_SESSION['error_message'])) {
             </div>
         </main>
     </div>
-
     <!-- Include Chatbot Widget -->
     <?php include('../includes/chatbot.php'); ?>
 

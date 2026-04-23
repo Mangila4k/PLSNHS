@@ -42,13 +42,6 @@ if(isset($_GET['delete'])) {
             $delete_enrollments->execute([$delete_id]);
         }
         
-        $check_attendance = $conn->prepare("SELECT id FROM attendance WHERE student_id = ?");
-        $check_attendance->execute([$delete_id]);
-        if($check_attendance->rowCount() > 0) {
-            $delete_attendance = $conn->prepare("DELETE FROM attendance WHERE student_id = ?");
-            $delete_attendance->execute([$delete_id]);
-        }
-        
         $delete = $conn->prepare("DELETE FROM users WHERE id = ? AND role = 'Student'");
         $delete->execute([$delete_id]);
         
@@ -258,7 +251,6 @@ $grade_levels = $grade_levels_stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="nav-section-title">MANAGEMENT</div>
                 <ul class="nav-items">
                     <li><a href="manage_accounts.php"><i class="fas fa-users-cog"></i> Accounts</a></li>
-                    <li><a href="attendance.php"><i class="fas fa-calendar-check"></i> Attendance</a></li>
                 </ul>
             </div>
 

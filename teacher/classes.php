@@ -541,7 +541,5 @@ $total_assigned_subjects = count($subjects);
             });
         }, 5000);
     </script>
-    
-    <?php include('../includes/chatbot_widget_teacher.php'); ?>
 </body>
 </html>

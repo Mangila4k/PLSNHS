@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Apr 19, 2026 at 11:23 PM
+-- Generation Time: Apr 24, 2026 at 12:46 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -20,21 +20,6 @@ SET time_zone = "+00:00";
 --
 -- Database: `hs_enrollment`
 --
-
--- --------------------------------------------------------
-
---
--- Table structure for table `attendance`
---
-
-CREATE TABLE `attendance` (
-  `id` int(11) NOT NULL,
-  `student_id` int(11) DEFAULT NULL,
-  `subject_id` int(11) DEFAULT NULL,
-  `date` date DEFAULT NULL,
-  `status` enum('Present','Absent','Late') DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -107,7 +92,8 @@ CREATE TABLE `class_schedules` (
 --
 
 INSERT INTO `class_schedules` (`id`, `section_id`, `subject_id`, `teacher_id`, `day_id`, `time_slot_id`, `room`, `school_year`, `quarter`, `status`, `created_at`, `updated_at`) VALUES
-(5, 4, 4, 9, 1, 1, 'RM 301', '2026-2027', 1, 'active', '2026-04-17 18:24:57', '2026-04-17 18:24:57');
+(18, 6, 12, 39, 1, 1, 'RM 301', '2026-2027', 1, 'active', '2026-04-22 19:56:30', '2026-04-22 19:56:30'),
+(20, 6, 12, 39, 2, 1, 'RM 301', '2026-2027', 1, 'active', '2026-04-22 22:11:55', '2026-04-22 22:11:55');
 
 -- --------------------------------------------------------
 
@@ -167,8 +153,8 @@ CREATE TABLE `enrollments` (
 --
 
 INSERT INTO `enrollments` (`id`, `student_id`, `grade_id`, `section_id`, `school_year`, `status`, `strand`, `form_138`, `created_at`, `good_moral`, `psa_birth`, `student_type`, `form_137`, `psa_birth_cert`, `good_moral_cert`, `certificate_of_completion`, `id_pictures`, `medical_cert`, `entrance_exam_result`, `other_documents`) VALUES
-(8, 16, 1, 4, '2026-2027', 'Enrolled', NULL, NULL, '2026-04-09 14:28:34', NULL, NULL, 'new', 'uploads/enrollment_docs/16_form_137_1775744914.jpg', 'uploads/enrollment_docs/16_psa_birth_cert_1775744914.jpg', 'uploads/enrollment_docs/16_good_moral_cert_1775744914.jpg', 'uploads/enrollment_docs/16_certificate_of_completion_1775744914.jpg', 'uploads/enrollment_docs/16_id_pictures_1775744914.jpg', NULL, NULL, NULL),
-(9, 17, 2, NULL, '2026-2027', 'Enrolled', NULL, 'uploads/enrollment_docs/17_form_138_1776633662.jpg', '2026-04-19 21:21:02', NULL, NULL, 'continuing', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+(22, 38, 2, 6, '2026-2027', 'Enrolled', NULL, 'uploads/enrollment_docs/38_form_138_1776888818.jpg', '2026-04-22 20:13:38', NULL, NULL, 'transferee', 'uploads/enrollment_docs/38_form_137_1776888818.jpg', 'uploads/enrollment_docs/38_psa_birth_cert_1776888818.jpg', 'uploads/enrollment_docs/38_good_moral_cert_1776888818.jpg', NULL, 'uploads/enrollment_docs/38_id_pictures_1776888818.jpg', NULL, NULL, NULL),
+(23, 41, 1, NULL, '2026-2027', 'Enrolled', NULL, 'uploads/requirements/req_41_form_138_grade_6_report_card__1776926558.jpg', '2026-04-23 06:41:39', NULL, NULL, 'new', 'uploads/enrollment_docs/41_form_137_1776926499.jpg', 'uploads/enrollment_docs/41_psa_birth_cert_1776926499.jpg', 'uploads/enrollment_docs/41_good_moral_cert_1776926499.jpg', 'uploads/enrollment_docs/41_certificate_of_completion_1776926499.jpg', 'uploads/enrollment_docs/41_id_pictures_1776926499.jpg', NULL, NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -196,14 +182,11 @@ INSERT INTO `enrollment_requirements` (`id`, `grade_level`, `student_type`, `req
 (3, 'Grade 7', 'new', 'PSA Birth Certificate', 1, 0, 3),
 (4, 'Grade 7', 'new', '2x2 ID Pictures', 1, 0, 4),
 (5, 'Grade 7', 'new', 'Good Moral Certificate', 1, 0, 5),
-(6, 'Grade 7', 'new', 'Medical/Dental Certificate', 0, 1, 6),
 (7, 'Grade 7', 'transferee', 'Form 138 (Grade 6 Report Card)', 1, 0, 1),
 (8, 'Grade 7', 'transferee', 'Certificate of Completion (Elementary)', 1, 0, 2),
 (9, 'Grade 7', 'transferee', 'PSA Birth Certificate', 1, 0, 3),
 (10, 'Grade 7', 'transferee', '2x2 ID Pictures', 1, 0, 4),
 (11, 'Grade 7', 'transferee', 'Good Moral Certificate', 1, 0, 5),
-(12, 'Grade 7', 'transferee', 'Medical/Dental Certificate', 0, 1, 6),
-(13, 'Grade 7', 'transferee', 'Entrance Exam Result', 0, 1, 7),
 (14, 'Grade 8', 'continuing', 'Form 138 (Previous Grade Report Card)', 1, 0, 1),
 (15, 'Grade 9', 'continuing', 'Form 138 (Previous Grade Report Card)', 1, 0, 1),
 (16, 'Grade 10', 'continuing', 'Form 138 (Previous Grade Report Card)', 1, 0, 1),
@@ -212,13 +195,11 @@ INSERT INTO `enrollment_requirements` (`id`, `grade_level`, `student_type`, `req
 (19, 'Grade 8', 'transferee', 'PSA Birth Certificate', 1, 0, 3),
 (20, 'Grade 8', 'transferee', 'Good Moral Certificate', 1, 0, 4),
 (21, 'Grade 8', 'transferee', '2x2 ID Pictures', 1, 0, 5),
-(22, 'Grade 8', 'transferee', 'Entrance Exam / Interview Result', 0, 1, 6),
 (23, 'Grade 9', 'transferee', 'Form 138 (Latest Report Card)', 1, 0, 1),
 (24, 'Grade 9', 'transferee', 'Form 137 (Permanent Record - to follow)', 1, 1, 2),
 (25, 'Grade 9', 'transferee', 'PSA Birth Certificate', 1, 0, 3),
 (26, 'Grade 9', 'transferee', 'Good Moral Certificate', 1, 0, 4),
 (27, 'Grade 9', 'transferee', '2x2 ID Pictures', 1, 0, 5),
-(28, 'Grade 9', 'transferee', 'Entrance Exam / Interview Result', 0, 1, 6),
 (29, 'Grade 10', 'transferee', 'Form 138 (Latest Report Card)', 1, 0, 1),
 (30, 'Grade 10', 'transferee', 'Form 137 (Permanent Record - to follow)', 1, 1, 2),
 (31, 'Grade 10', 'transferee', 'PSA Birth Certificate', 1, 0, 3),
@@ -260,6 +241,16 @@ CREATE TABLE `grades` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `grades`
+--
+
+INSERT INTO `grades` (`id`, `student_id`, `subject_id`, `quarter`, `grade`, `remarks`, `teacher_id`, `created_at`, `updated_at`) VALUES
+(6, 38, 12, 1, 90.00, NULL, 39, '2026-04-23 06:55:29', '2026-04-23 06:55:29'),
+(7, 38, 12, 2, 85.00, NULL, 39, '2026-04-23 06:57:52', '2026-04-23 06:57:52'),
+(8, 38, 12, 3, 91.00, NULL, 39, '2026-04-23 06:58:04', '2026-04-23 06:58:04'),
+(9, 38, 12, 4, 88.00, NULL, 39, '2026-04-23 06:58:11', '2026-04-23 06:58:11');
 
 -- --------------------------------------------------------
 
@@ -306,51 +297,49 @@ CREATE TABLE `notifications` (
 --
 
 INSERT INTO `notifications` (`id`, `user_id`, `type`, `title`, `message`, `link`, `is_read`, `created_at`) VALUES
-(1, 7, 'update', '📢 New School Year 2026-2027', 'The enrollment period for the new school year is now open! Please review the updated requirements.', 'enrollments.php', 1, '2026-04-19 19:38:22'),
-(2, 7, 'update', '📅 Class Schedules Posted', 'New class schedules for Grade 7-10 have been posted. Teachers can now view their assignments.', 'sections.php', 1, '2026-04-19 19:38:22'),
-(3, 7, 'update', '🏫 System Maintenance Complete', 'The system has been updated with new features including real-time notifications and improved reporting.', NULL, 1, '2026-04-19 19:38:22'),
-(4, 7, 'action', '✅ Enrollment Approved', 'Student John Michael Santos has been successfully enrolled in Grade 7 - Narra section.', 'students.php', 1, '2026-04-19 19:38:22'),
-(5, 7, 'action', '📋 Teacher Assignment Updated', 'Ms. Maria Reyes has been assigned as adviser for Grade 10 - Mahogany section.', 'teachers.php', 1, '2026-04-19 19:38:22'),
-(6, 7, 'reminder', '⏰ Enrollment Deadline Approaching', 'The enrollment deadline is in 5 days. Please process all pending applications.', 'enrollments.php', 1, '2026-04-19 19:38:22'),
-(7, 7, 'reminder', '📝 Incomplete Requirements', '3 students have incomplete enrollment requirements. Please follow up.', 'enrollments.php', 1, '2026-04-19 19:38:22'),
-(8, 7, 'reminder', '💰 Payment Reminder', 'First quarter tuition fees are due by end of this month.', NULL, 1, '2026-04-19 19:38:22'),
-(9, 7, 'alert', '⚠️ Schedule Conflict Detected', 'Teacher Maria Reyes has a schedule conflict on Monday mornings. Please review the class schedule.', 'schedules.php', 1, '2026-04-19 19:38:22'),
-(10, 7, 'alert', '📄 Missing Documents Alert', 'Student records missing: 5 students need to submit their PSA birth certificates.', 'students.php', 1, '2026-04-19 19:38:22'),
-(11, 7, 'alert', '👥 Section Capacity Alert', 'Grade 7 - Narra section has reached maximum capacity (45/45 students).', 'sections.php', 1, '2026-04-19 19:38:22'),
-(12, 7, 'message', '💬 New Message from Registrar', 'Please review the enrollment documents for new students submitted today.', 'enrollments.php', 1, '2026-04-19 19:38:22'),
-(13, 7, 'message', '📨 Admin Response Received', 'Your request for additional teacher slots has been approved.', 'manage_accounts.php', 1, '2026-04-19 19:38:22'),
-(14, 16, 'update', '📢 New School Year 2026-2027', 'The enrollment period is now open! Please complete your enrollment requirements.', 'enrollment.php', 1, '2026-04-19 20:03:03'),
-(15, 16, 'update', '📅 Class Schedules Available', 'Your class schedules for this semester are now available to view.', 'schedule.php', 1, '2026-04-19 20:03:03'),
-(16, 16, 'action', '✅ Enrollment Successful', 'Your enrollment for Grade 7 has been approved. Welcome to PLSNHS!', 'dashboard.php', 1, '2026-04-19 20:03:03'),
-(17, 16, 'action', '📋 Profile Updated', 'Your profile information has been successfully updated.', 'profile.php', 1, '2026-04-19 20:03:03'),
-(18, 16, 'reminder', '⏰ Enrollment Deadline', 'The enrollment deadline is approaching in 5 days. Complete your requirements.', 'enrollment.php', 1, '2026-04-19 20:03:03'),
-(19, 16, 'reminder', '📝 Incomplete Requirements', 'Please submit your remaining requirements: PSA Birth Certificate.', 'requirements.php', 1, '2026-04-19 20:03:03'),
-(20, 16, 'reminder', '💰 Payment Reminder', 'First quarter tuition fee is due by end of this month.', 'payments.php', 1, '2026-04-19 20:03:03'),
-(21, 16, 'alert', '⚠️ Schedule Change', 'Your Math class schedule has been moved to Room 301.', 'schedule.php', 1, '2026-04-19 20:03:03'),
-(22, 16, 'alert', '📄 Missing Document', 'Your Good Moral certificate is still pending. Please submit ASAP.', 'requirements.php', 1, '2026-04-19 20:03:03'),
-(23, 16, 'message', '💬 Message from Registrar', 'Your enrollment documents have been received and are being processed.', 'enrollment.php', 1, '2026-04-19 20:03:03'),
-(24, 16, 'message', '📨 Announcement from Principal', 'School will be closed on Friday for faculty development.', 'dashboard.php', 1, '2026-04-19 20:03:03'),
-(25, 5, 'update', '📢 New Enrollment Period Open', 'The enrollment period for SY 2026-2027 is now open. Please review pending applications.', 'enrollments.php', 1, '2026-04-19 21:18:03'),
-(26, 5, 'update', '📅 Deadline Extended', 'Enrollment deadline has been extended to June 15, 2026.', 'enrollments.php', 1, '2026-04-19 21:18:03'),
-(27, 5, 'action', '✅ Enrollment Approved', 'Student John Santos has been successfully enrolled in Grade 7.', 'enrollments.php', 1, '2026-04-19 21:18:03'),
-(28, 5, 'action', '📋 New Section Created', 'Section \"Mahogany\" for Grade 10 has been created.', 'sections.php', 1, '2026-04-19 21:18:03'),
-(29, 5, 'reminder', '⏰ Pending Applications', 'You have 5 pending enrollment applications waiting for review.', 'enrollments.php?status=Pending', 1, '2026-04-19 21:18:03'),
-(30, 5, 'reminder', '📝 Incomplete Records', '3 students have incomplete requirements. Please follow up.', 'students.php', 1, '2026-04-19 21:18:03'),
-(31, 5, 'alert', '⚠️ Section Capacity Alert', 'Grade 7 - Narra section is almost full (42/45 students).', 'sections.php', 1, '2026-04-19 21:18:03'),
-(32, 5, 'alert', '📄 Missing Documents', 'Several enrollment applications are missing PSA birth certificates.', 'enrollments.php', 1, '2026-04-19 21:18:03'),
-(33, 5, 'message', '💬 Message from Admin', 'Please prepare the enrollment summary report for this week.', 'reports.php', 1, '2026-04-19 21:18:03'),
-(34, 5, 'message', '📨 System Update', 'The enrollment system has been updated with new features.', 'dashboard.php', 1, '2026-04-19 21:18:03'),
-(35, 17, 'update', '📢 New School Year 2026-2027', 'The enrollment period is now open! Please complete your enrollment requirements.', 'enrollment.php', 1, '2026-04-19 21:20:33'),
-(36, 17, 'update', '📅 Class Schedules Available', 'Your class schedules for this semester are now available to view.', 'schedule.php', 1, '2026-04-19 21:20:33'),
-(37, 17, 'action', '✅ Enrollment Successful', 'Your enrollment for Grade 7 has been approved. Welcome to PLSNHS!', 'dashboard.php', 1, '2026-04-19 21:20:33'),
-(38, 17, 'action', '📋 Profile Updated', 'Your profile information has been successfully updated.', 'profile.php', 1, '2026-04-19 21:20:33'),
-(39, 17, 'reminder', '⏰ Enrollment Deadline', 'The enrollment deadline is approaching in 5 days. Complete your requirements.', 'enrollment.php', 1, '2026-04-19 21:20:33'),
-(40, 17, 'reminder', '📝 Incomplete Requirements', 'Please submit your remaining requirements: PSA Birth Certificate.', 'requirements.php', 1, '2026-04-19 21:20:33'),
-(41, 17, 'reminder', '💰 Payment Reminder', 'First quarter tuition fee is due by end of this month.', 'payments.php', 1, '2026-04-19 21:20:33'),
-(42, 17, 'alert', '⚠️ Schedule Change', 'Your Math class schedule has been moved to Room 301.', 'schedule.php', 1, '2026-04-19 21:20:33'),
-(43, 17, 'alert', '📄 Missing Document', 'Your Good Moral certificate is still pending. Please submit ASAP.', 'requirements.php', 1, '2026-04-19 21:20:33'),
-(44, 17, 'message', '💬 Message from Registrar', 'Your enrollment documents have been received and are being processed.', 'enrollment.php', 1, '2026-04-19 21:20:33'),
-(45, 17, 'message', '📨 Announcement from Principal', 'School will be closed on Friday for faculty development.', 'dashboard.php', 1, '2026-04-19 21:20:33');
+(119, 32, 'alert', '⚠️ Missing Requirement: Form 138 (Report Card)', 'The school administration has notified you about the missing requirement: Form 138 (Report Card). Please submit this requirement as soon as possible to complete your enrollment process.', 'requirements.php', 1, '2026-04-21 12:27:31'),
+(120, 32, 'alert', '⚠️ Missing Requirement: Form 138 (Report Card)', 'The school administration has notified you about the missing requirement: Form 138 (Report Card). Please submit this requirement as soon as possible to complete your enrollment process.', 'requirements.php', 1, '2026-04-21 12:27:36'),
+(121, 32, 'alert', '⚠️ Missing Requirement: Good Moral Certificate', 'The school administration has notified you about the missing requirement: Good Moral Certificate. Please submit this requirement as soon as possible to complete your enrollment process.', 'requirements.php', 1, '2026-04-21 12:27:41'),
+(122, 32, 'alert', '⚠️ Missing Requirement: Good Moral Certificate', 'The school administration has notified you about the missing requirement: Good Moral Certificate. Please submit this requirement as soon as possible to complete your enrollment process.', 'requirements.php', 1, '2026-04-21 12:27:45'),
+(123, 32, 'alert', '⚠️ Missing Requirement: Medical Certificate', 'The school administration has notified you about the missing requirement: Medical Certificate. Please submit this requirement as soon as possible to complete your enrollment process.', 'requirements.php', 1, '2026-04-21 12:27:50'),
+(124, 32, 'alert', '⚠️ Missing Requirement: Medical Certificate', 'The school administration has notified you about the missing requirement: Medical Certificate. Please submit this requirement as soon as possible to complete your enrollment process.', 'requirements.php', 1, '2026-04-21 12:27:53'),
+(158, 33, 'alert', '⚠️ Schedule Change', 'Your Math class schedule has been moved to Room 301.', 'schedule.php', 1, '2026-04-21 16:15:44'),
+(159, 33, 'alert', '📄 Missing Document', 'Your Good Moral certificate is still pending. Please submit ASAP.', 'requirements.php', 1, '2026-04-21 16:15:44'),
+(162, 33, 'alert', '⚠️ Missing Requirement: Entrance Exam / Interview Result', 'The school administration has notified you about the missing requirement: Entrance Exam / Interview Result. Please submit this requirement as soon as possible to complete your enrollment process.', 'requirements.php', 1, '2026-04-21 16:30:14'),
+(163, 33, 'alert', '⚠️ Missing Requirement: Entrance Exam / Interview Result', 'The school administration has notified you about the missing requirement: Entrance Exam / Interview Result. Please submit this requirement as soon as possible to complete your enrollment process.', 'requirements.php', 1, '2026-04-21 16:30:18'),
+(164, 33, 'alert', '❌ Enrollment Rejected - PLS NHS', 'Dear Justine S Mangila,\n\nWe regret to inform you that your enrollment application has been REJECTED.\n\nReason: Invalid Requirments\n\nIf you have any questions, please contact the registrar\'s office for assistance.\n\nThank you.', 'enrollments.php', 1, '2026-04-21 16:34:10'),
+(200, 7, 'update', '🖼️ Profile Picture Updated', 'Student John Micole S. Mangila has updated their profile picture.', '../admin/students.php?view=21', 1, '2026-04-22 18:27:11'),
+(201, 30, 'update', '🖼️ Profile Picture Updated', 'Student John Micole S. Mangila has updated their profile picture.', '../admin/students.php?view=21', 0, '2026-04-22 18:27:11'),
+(202, 21, 'alert', '❌ Enrollment Rejected - PLS NHS', 'Dear John Micole S. Mangila,\n\nWe regret to inform you that your enrollment application has been REJECTED.\n\nReason: not valid file\n\nIf you have any questions, please contact the registrar\'s office for assistance.\n\nThank you.', 'enrollments.php', 0, '2026-04-22 18:32:13'),
+(203, 30, 'alert', '🔐 Admin Password Changed', 'Admin AdminKo has changed their account password.', 'profile.php', 0, '2026-04-22 18:33:49'),
+(204, 21, 'update', '✅ Enrollment Approved', 'Dear John Micole S. Mangila,\n\nCongratulations! Your enrollment for Grade 8 for School Year 2026-2027 has been APPROVED.\n\nWelcome to PLS NHS!', 'dashboard.php', 0, '2026-04-22 18:52:26'),
+(205, 30, 'action', '👨‍🏫 New Teacher Added', 'A new teacher account has been created: Jaype Delsocoro (ID: PLSNHS-TCH-000001)', 'teachers.php', 0, '2026-04-22 18:57:59'),
+(206, 30, 'alert', '🗑️ User Account Deleted', 'User Juana Mae S Mangila (Student) has been deleted from the system.', 'manage_accounts.php', 0, '2026-04-22 19:16:44'),
+(207, 30, 'alert', '🗑️ User Account Deleted', 'User Justine S Mangila (Student) has been deleted from the system.', 'manage_accounts.php', 0, '2026-04-22 19:16:49'),
+(208, 30, 'alert', '🗑️ User Account Deleted', 'User Khen B Dela Calzada (Student) has been deleted from the system.', 'manage_accounts.php', 0, '2026-04-22 19:16:51'),
+(209, 30, 'alert', '🗑️ User Account Deleted', 'User John Micole S. Mangila (Student) has been deleted from the system.', 'manage_accounts.php', 0, '2026-04-22 19:16:58'),
+(210, 30, 'update', '📝 Admin Profile Updated', 'Admin AdminKo has updated their profile name to Admin', 'profile.php', 0, '2026-04-22 19:17:20'),
+(211, 36, 'action', '👤 New Registrar Account Created', 'A new Registrar account has been created: Angielica Sasuman (ID: PLSNHS-RGR-00001)', 'manage_accounts.php', 1, '2026-04-22 19:38:31'),
+(212, 36, 'action', '👨‍🎓 New Student Added', 'A new student account has been created: Kian B. Victorillo (ID: PLSNHS-STD-2026-000001)', 'students.php', 1, '2026-04-22 19:50:02'),
+(213, 36, 'action', '✅ User Account Approved', 'User Kian B Victorillo (Student) has been approved.', 'manage_accounts.php', 1, '2026-04-22 19:54:04'),
+(214, 36, 'action', '👨‍🏫 New Teacher Added', 'A new teacher account has been created: Ashly Balbon (ID: PLSNHS-TCH-000001)', 'teachers.php', 1, '2026-04-22 19:55:59'),
+(215, 38, 'update', '✅ Enrollment Approved', 'Dear Kian B Victorillo,\n\nCongratulations! Your enrollment for Grade 8 for School Year 2026-2027 has been APPROVED.\n\nWelcome to PLS NHS!', 'dashboard.php', 1, '2026-04-22 20:28:31'),
+(216, 38, 'update', '🔄 Enrollment Status Updated to Pending', 'Dear Kian B Victorillo,\n\nYour enrollment application has been moved back to PENDING status. Please check your requirements and contact the registrar\'s office for more information.', 'enrollments.php', 1, '2026-04-22 20:46:48'),
+(217, 38, 'update', '✅ Enrollment Approved - PLS NHS', 'Dear Kian B Victorillo,\n\nCongratulations! Your enrollment application has been APPROVED. Your Student ID is: PLSNHS-2026-0000001\n\nWelcome to PLS NHS!', 'dashboard.php', 1, '2026-04-22 20:46:51'),
+(218, 7, 'update', '🖼️ Profile Picture Updated', 'Student Kian B Victorillo has updated their profile picture.', '../admin/students.php?view=38', 1, '2026-04-22 21:15:51'),
+(219, 36, 'update', '🖼️ Profile Picture Updated', 'Student Kian B Victorillo has updated their profile picture.', '../admin/students.php?view=38', 1, '2026-04-22 21:15:51'),
+(220, 7, 'update', '📝 Teacher Profile Updated', 'Teacher Ashly Balbon has updated their profile name to Ashly Esconde', '../admin/teachers.php?view=39', 1, '2026-04-22 21:52:00'),
+(221, 36, 'update', '📝 Teacher Profile Updated', 'Teacher Ashly Balbon has updated their profile name to Ashly Esconde', '../admin/teachers.php?view=39', 1, '2026-04-22 21:52:00'),
+(222, 36, 'alert', '❌ User Account Rejected', 'User Jaype D Undang (Student) has been rejected. Reason: ', 'manage_accounts.php', 1, '2026-04-23 06:38:12'),
+(223, 36, 'action', '✅ User Account Approved', 'User Jaype D Undang (Student) has been approved.', 'manage_accounts.php', 1, '2026-04-23 06:38:26'),
+(224, 41, 'alert', '⚠️ Missing Requirements Notification', 'Dear Jaype D Undang,\n\nThe school administration has notified you about the following missing requirements:\n\nForm 138 (Grade 6 Report Card)\n\nPlease submit these requirements as soon as possible to complete your enrollment process.\n\nThank you for your cooperation.', 'requirements.php', 1, '2026-04-23 06:42:08'),
+(225, 7, 'action', '✅ All Requirements Completed!', 'Student Jaype D Undang has submitted ALL requirements for Grade 7 enrollment. Ready for review!', '../admin/view_enrollment.php?id=23', 1, '2026-04-23 06:42:38'),
+(226, 36, 'action', '✅ All Requirements Completed!', 'Student Jaype D Undang has submitted ALL requirements for Grade 7 enrollment. Ready for review!', '../admin/view_enrollment.php?id=23', 1, '2026-04-23 06:42:38'),
+(227, 41, 'update', '✅ Enrollment Approved - PLS NHS', 'Dear Jaype D Undang,\n\nCongratulations! Your enrollment application has been APPROVED. Your Student ID is: PLSNHS-2026-0000002\n\nWelcome to PLS NHS!', 'dashboard.php', 1, '2026-04-23 06:46:46'),
+(228, 36, 'action', '✅ User Account Approved', 'User John Phil B Esconde (Student) has been approved.', 'manage_accounts.php', 1, '2026-04-23 07:08:02'),
+(229, 42, 'alert', '❌ Enrollment Rejected - PLS NHS', 'Dear John Phil B Esconde,\n\nWe regret to inform you that your enrollment application has been REJECTED.\n\nReason: Sayop imong gi pass\n\nIf you have any questions, please contact the registrar\'s office for assistance.\n\nThank you.', 'enrollments.php', 0, '2026-04-23 07:17:45'),
+(230, 36, 'action', '👨‍🏫 New Teacher Added', 'A new teacher account has been created: Clyde Undang (ID: PLSNHS-TCH-000002)', 'teachers.php', 1, '2026-04-23 21:16:08'),
+(231, 44, 'action', '👤 New Registrar Account Created', 'A new Registrar account has been created: Angielica Sasuman (ID: PLSNHS-RGR-00001)', 'manage_accounts.php', 0, '2026-04-23 22:13:51');
 
 -- --------------------------------------------------------
 
@@ -370,7 +359,8 @@ CREATE TABLE `sections` (
 --
 
 INSERT INTO `sections` (`id`, `section_name`, `grade_id`, `adviser_id`) VALUES
-(4, 'Narra', 1, 9);
+(6, 'Narra', 2, 39),
+(7, 'Nangka', 5, 39);
 
 -- --------------------------------------------------------
 
@@ -392,32 +382,107 @@ CREATE TABLE `strands` (
 CREATE TABLE `subjects` (
   `id` int(11) NOT NULL,
   `subject_name` varchar(100) DEFAULT NULL,
-  `grade_id` int(11) DEFAULT NULL
+  `description` text DEFAULT NULL,
+  `grade_id` int(11) DEFAULT NULL,
+  `strand` varchar(50) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `subjects`
 --
 
-INSERT INTO `subjects` (`id`, `subject_name`, `grade_id`) VALUES
-(1, 'Mathematics', 1),
-(2, 'Filipino', 1),
-(3, 'English', 1),
-(4, 'Araling Panlipunan', 1),
-(5, 'Edukasyon sa Pagpapakatao', 1),
-(6, 'MAPEH', 1),
-(7, 'Science', 1),
-(8, 'Mathematics', 2),
-(9, 'Science', 2),
-(10, 'English', 2),
-(11, 'Filipino', 2),
-(12, 'Araling Panlipunan', 2),
-(13, 'MAPEH', 2),
-(14, 'Edukasyon sa Pagpapakatao', 2),
-(15, 'Technology and Livelihood Education', 2),
-(16, 'Mathematics', 4),
-(17, 'Science', 4),
-(18, 'Filipino', 4);
+INSERT INTO `subjects` (`id`, `subject_name`, `description`, `grade_id`, `strand`) VALUES
+(1, 'Mathematics', NULL, 1, NULL),
+(2, 'Filipino', NULL, 1, NULL),
+(3, 'English', NULL, 1, NULL),
+(4, 'Araling Panlipunan', NULL, 1, NULL),
+(5, 'Edukasyon sa Pagpapakatao', NULL, 1, NULL),
+(6, 'MAPEH', NULL, 1, NULL),
+(7, 'Science', NULL, 1, NULL),
+(8, 'Mathematics', NULL, 2, NULL),
+(9, 'Science', NULL, 2, NULL),
+(10, 'English', NULL, 2, NULL),
+(11, 'Filipino', NULL, 2, NULL),
+(12, 'Araling Panlipunan', NULL, 2, NULL),
+(13, 'MAPEH', NULL, 2, NULL),
+(14, 'Edukasyon sa Pagpapakatao', NULL, 2, NULL),
+(15, 'Technology and Livelihood Education', NULL, 2, NULL),
+(16, 'Mathematics', NULL, 4, NULL),
+(17, 'Science', NULL, 4, NULL),
+(18, 'Filipino', NULL, 4, NULL),
+(19, 'Filipino', '', 3, NULL),
+(20, 'English', '', 3, NULL),
+(21, 'Mathematics', '', 3, NULL),
+(22, 'Science', '', 3, NULL),
+(23, 'Araling Panlipunan (Social Studies)', '', 3, NULL),
+(26, 'MAPEH', '', 3, NULL),
+(27, 'Technology and Livelihood Education (TLE)', '', 3, NULL),
+(28, 'English', '', 4, NULL),
+(29, 'Araling Panlipunan', '', 4, NULL),
+(30, 'MAPEH', '', 4, NULL),
+(31, 'Technology and Livelihood Education (TLE)', '', 4, NULL),
+(38, 'Oral Communication', '', 5, 'TVL-Cookery'),
+(39, 'Oral Communication', '', 5, 'HUMMS'),
+(40, 'Oral Communication', '', 5, 'GAS'),
+(41, 'Reading and Writing', '', 5, 'TVL-Cookery'),
+(42, 'Reading and Writing', '', 5, 'HUMMS'),
+(43, 'Reading and Writing', '', 5, 'GAS'),
+(44, 'General Mathematics', '', 5, 'TVL-Cookery'),
+(45, 'General Mathematics', '', 5, 'HUMMS'),
+(46, 'General Mathematics', '', 5, 'GAS'),
+(47, 'Earth and Life Science', '', 5, 'TVL-Cookery'),
+(48, 'Earth and Life Science', '', 5, 'HUMMS'),
+(49, 'Earth and Life Science', '', 5, 'GAS'),
+(50, 'Physical Education and Health 1', '', 5, 'TVL-Cookery'),
+(51, 'Physical Education and Health 1', '', 5, 'HUMMS'),
+(52, 'Physical Education and Health 1', '', 5, 'GAS'),
+(53, 'Personal Development', '', 5, 'TVL-Cookery'),
+(54, 'Personal Development', '', 5, 'HUMMS'),
+(55, 'Personal Development', '', 5, 'GAS'),
+(56, 'Understanding Culture, Society, and Politics', '', 5, 'TVL-Cookery'),
+(57, 'Understanding Culture, Society, and Politics', '', 5, 'HUMMS'),
+(58, 'Understanding Culture, Society, and Politics', '', 5, 'GAS'),
+(59, 'English for Academic and Professional Purposes', '', 5, 'TVL-Cookery'),
+(60, 'English for Academic and Professional Purposes', '', 5, 'HUMMS'),
+(61, 'English for Academic and Professional Purposes', '', 5, 'GAS'),
+(63, 'Disciplines and Ideas in the Social Sciences', 'Specialized Subject', 5, 'HUMMS'),
+(64, 'Creative Writing', 'Specialized Subject', 5, 'HUMMS'),
+(65, 'Social Science 1', 'Specialized Subjects', 5, 'GAS'),
+(66, 'Organization and Management', 'Specialized Subject', 5, 'GAS'),
+(67, 'Cookery 1', 'Specialized Subject', 5, 'TVL-Cookery'),
+(68, '21st Century Literature from the Philippines and the World', '', 6, 'TVL-Cookery'),
+(69, '21st Century Literature from the Philippines and the World', '', 6, 'HUMMS'),
+(70, '21st Century Literature from the Philippines and the World', '', 6, 'GAS'),
+(71, 'Contemporary Philippine Arts from the Regions', '', 6, 'TVL-Cookery'),
+(72, 'Contemporary Philippine Arts from the Regions', '', 6, 'HUMMS'),
+(73, 'Contemporary Philippine Arts from the Regions', '', 6, 'GAS'),
+(74, 'Media and Information Literacy', '', 6, 'TVL-Cookery'),
+(75, 'Media and Information Literacy', '', 6, 'HUMMS'),
+(76, 'Media and Information Literacy', '', 6, 'GAS'),
+(77, 'Physical Education and Health 3', '', 6, 'TVL-Cookery'),
+(78, 'Physical Education and Health 3', '', 6, 'HUMMS'),
+(79, 'Physical Education and Health 3', '', 6, 'GAS'),
+(80, 'Introduction to the Philosophy of the Human Person', '', 6, 'TVL-Cookery'),
+(81, 'Introduction to the Philosophy of the Human Person', '', 6, 'HUMMS'),
+(82, 'Introduction to the Philosophy of the Human Person', '', 6, 'GAS'),
+(83, 'Practical Research 2', '', 6, 'HUMMS'),
+(84, 'Practical Research 2', '', 6, 'TVL-Cookery'),
+(85, 'Practical Research 2', '', 6, 'GAS'),
+(86, 'Entrepreneurship', '', 6, 'TVL-Cookery'),
+(87, 'Entrepreneurship', '', 6, 'HUMMS'),
+(88, 'Entrepreneurship', '', 6, 'GAS'),
+(89, 'English for Academic and Professional Purposes', '', 6, 'HUMMS'),
+(90, 'English for Academic and Professional Purposes', '', 6, 'TVL-Cookery'),
+(91, 'English for Academic and Professional Purposes', '', 6, 'GAS'),
+(92, 'Filipino sa Piling Larang', '', 6, 'TVL-Cookery'),
+(93, 'Filipino sa Piling Larang', '', 6, 'HUMMS'),
+(94, 'Filipino sa Piling Larang', '', 6, 'GAS'),
+(95, 'Creative Writing', 'Specialized Subject', 6, 'HUMMS'),
+(96, 'Introduction to World Religions and Belief Systems', 'Specialized Subject', 6, 'HUMMS'),
+(97, 'Philippine Politics and Governance', 'Specialized Subject', 6, 'HUMMS'),
+(98, 'Disciplines and Ideas in the Social Sciences', 'Specialized Subject', 6, 'HUMMS'),
+(99, 'Social Science electives', 'Specialized Subject', 6, 'GAS'),
+(100, 'Cookery (NC II)', 'Specialized Subject', 6, 'TVL-Cookery');
 
 -- --------------------------------------------------------
 
@@ -437,18 +502,31 @@ CREATE TABLE `teacher_attendance` (
   `qr_token` varchar(100) DEFAULT NULL,
   `session_status` enum('active','used','expired','completed') DEFAULT 'active',
   `expires_at` datetime DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL ON UPDATE current_timestamp()
+  `updated_at` timestamp NULL DEFAULT NULL ON UPDATE current_timestamp(),
+  `session_type` enum('time_in','time_out') DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `teacher_attendance`
 --
 
-INSERT INTO `teacher_attendance` (`id`, `teacher_id`, `date`, `time_in`, `time_out`, `status`, `remarks`, `created_at`, `qr_token`, `session_status`, `expires_at`, `updated_at`) VALUES
-(40, 9, '2026-04-05', '03:55:28', '03:55:32', 'Present', NULL, '2026-04-04 19:55:22', '64625f62d022e74742b6fcee89cca2d9', 'completed', '2026-04-05 04:55:30', '2026-04-04 19:55:32'),
-(41, 8, '2026-04-05', '14:22:26', '14:22:34', 'Late', NULL, '2026-04-05 06:22:20', 'cc2ad111c6118be592a6f3ad0e1a6cf7', 'completed', '2026-04-05 15:22:28', '2026-04-05 06:22:34'),
-(42, 9, '2026-04-06', '22:53:26', '22:53:32', 'Late', NULL, '2026-04-06 14:53:23', 'ecb8da68520e368a17f0d30e26815c1c', 'completed', '2026-04-06 23:53:28', '2026-04-06 14:53:32'),
-(43, 8, '2026-04-06', '23:37:20', '23:39:07', 'Late', NULL, '2026-04-06 15:37:15', 'a6ad373fd57d958a4614b3a1e20d0d85', 'completed', '2026-04-07 00:37:22', '2026-04-06 15:39:07');
+INSERT INTO `teacher_attendance` (`id`, `teacher_id`, `date`, `time_in`, `time_out`, `status`, `remarks`, `created_at`, `qr_token`, `session_status`, `expires_at`, `updated_at`, `session_type`) VALUES
+(48, 39, '2026-04-23', '14:50:24', '14:52:03', 'Late', NULL, '2026-04-23 06:49:35', '1ba61cf01deb5a7e1fd033d18379fd5f', 'completed', '2026-04-23 15:21:43', '2026-04-23 06:52:03', 'time_out');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `teacher_subjects`
+--
+
+CREATE TABLE `teacher_subjects` (
+  `id` int(11) NOT NULL,
+  `teacher_id` int(11) NOT NULL,
+  `subject_id` int(11) NOT NULL,
+  `section_id` int(11) DEFAULT NULL,
+  `school_year` varchar(20) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -476,9 +554,8 @@ INSERT INTO `time_slots` (`id`, `start_time`, `end_time`, `slot_name`) VALUES
 (6, '12:00:00', '13:00:00', 'Lunch Break'),
 (7, '13:00:00', '14:00:00', '5th Period'),
 (8, '14:00:00', '15:00:00', '6th Period'),
-(9, '15:00:00', '15:30:00', 'Afternoon Break'),
-(10, '15:30:00', '16:30:00', '7th Period'),
-(11, '16:30:00', '17:30:00', '8th Period');
+(10, '15:00:00', '16:00:00', '7th Period'),
+(11, '16:00:00', '17:00:00', '8th Period');
 
 -- --------------------------------------------------------
 
@@ -496,6 +573,7 @@ CREATE TABLE `users` (
   `gender` enum('Male','Female','Other') DEFAULT NULL,
   `fullname` varchar(100) DEFAULT NULL,
   `email` varchar(100) DEFAULT NULL,
+  `phone` varchar(20) DEFAULT NULL,
   `password` varchar(255) DEFAULT NULL,
   `role` enum('Admin','Registrar','Teacher','Student') DEFAULT NULL,
   `status` enum('pending','approved','rejected') NOT NULL DEFAULT 'pending',
@@ -507,32 +585,31 @@ CREATE TABLE `users` (
   `approved_at` timestamp NULL DEFAULT NULL,
   `rejection_reason` text DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `profile_picture` varchar(255) DEFAULT NULL
+  `profile_picture` varchar(255) DEFAULT NULL,
+  `verification_code` varchar(10) DEFAULT NULL,
+  `verification_expires` datetime DEFAULT NULL,
+  `email_verified` tinyint(1) DEFAULT 0,
+  `reset_code` varchar(10) DEFAULT NULL,
+  `reset_code_expires` datetime DEFAULT NULL,
+  `pending_email` varchar(255) DEFAULT NULL,
+  `pending_email_code` varchar(10) DEFAULT NULL,
+  `pending_email_expires` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `id_number`, `firstname`, `middlename`, `lastname`, `birthdate`, `gender`, `fullname`, `email`, `password`, `role`, `status`, `two_factor_enabled`, `two_factor_last_used`, `two_factor_verified`, `last_password_change`, `approved_by`, `approved_at`, `rejection_reason`, `created_at`, `profile_picture`) VALUES
-(5, NULL, NULL, NULL, NULL, NULL, NULL, 'Registrar', 'registrar@gmail.com', '$2y$10$X08Ul9MuPNNcoeXDwMofyOzr0XUA0X3z/ZDIu7VJewO6xS7tU6SkG', 'Registrar', 'approved', 0, NULL, 0, NULL, 7, '2026-03-03 14:35:04', NULL, '2026-02-23 18:15:15', NULL),
-(7, NULL, NULL, NULL, NULL, NULL, NULL, 'AdminKo', 'johnmicoleko@gmail.com', '$2y$10$rO3lV/AIgUoGfVLIndKfZeqGZOhHrtpok.5VbifnI/7Eo2NC./P/S', 'Admin', 'approved', 0, NULL, 0, NULL, NULL, NULL, NULL, '2026-02-25 17:31:12', 'uploads/profile_pictures/admin_7_1776448674.jpg'),
-(8, NULL, NULL, NULL, NULL, NULL, NULL, 'Twengcle Deguma', 'deguma@gmail.com', '$2y$10$QNz6RxhiCB0d/BgNwi7uhOEbxZNBgo3VwLwmiZuDp0r3zGcjagqlq', 'Teacher', 'approved', 0, NULL, 0, NULL, 7, '2026-03-03 14:35:08', NULL, '2026-02-25 17:43:14', NULL),
-(9, NULL, NULL, NULL, NULL, NULL, NULL, 'Ashly Balbon', 'ash@gmail.com', '$2y$10$mlaBuK5GfSISJMKwXnuqO.rjroCewFjw.KXTlJoR0afmdvHhaVt.i', 'Teacher', 'approved', 0, NULL, 0, NULL, 7, '2026-03-03 14:34:56', NULL, '2026-02-25 20:05:28', 'uploads/profile_pictures/teacher_9_1776448721.jpg'),
-(16, 'PLSSHS-2026-7-0001', 'John Micole', 'S.', 'Mangila', '2002-09-30', 'Male', 'John Micole S. Mangila', 'johnmicoleiii@gmail.com', '$2y$10$.40o6tCSA53j3A6/zoPg1.mM44fQU4s0UIpH7EoLhuwehXvAKBoCK', 'Student', 'approved', 0, NULL, 0, NULL, 7, '2026-04-09 13:24:05', NULL, '2026-04-09 13:20:56', 'uploads/profile_pictures/student_16_1776448793.jpg'),
-(17, 'PLSNHS-2026-0000001', 'Kian', 'B', 'Victorillo', '2002-04-17', 'Male', 'Kian B Victorillo', 'kian@gmail.com', '$2y$10$9Wy0teVo.siMVHbGNT068ONeu/5QnfxxwuASenSJ/X5zYvabGX.Ja', 'Student', 'approved', 0, NULL, 0, NULL, 7, '2026-04-19 21:20:23', NULL, '2026-04-19 21:19:26', NULL);
+INSERT INTO `users` (`id`, `id_number`, `firstname`, `middlename`, `lastname`, `birthdate`, `gender`, `fullname`, `email`, `phone`, `password`, `role`, `status`, `two_factor_enabled`, `two_factor_last_used`, `two_factor_verified`, `last_password_change`, `approved_by`, `approved_at`, `rejection_reason`, `created_at`, `profile_picture`, `verification_code`, `verification_expires`, `email_verified`, `reset_code`, `reset_code_expires`, `pending_email`, `pending_email_code`, `pending_email_expires`) VALUES
+(7, NULL, NULL, NULL, NULL, NULL, NULL, 'Admin', 'johnmicoleko@gmail.com', '09752531214', '$2y$10$7R/zgvx07tXURyXfvJXVGOPjxmtQZn1ZAcWoxR7YjPDT0cyeUXJS2', 'Admin', 'approved', 0, NULL, 0, NULL, NULL, NULL, NULL, '2026-02-25 17:31:12', 'uploads/profile_pictures/admin_7_1776448674.jpg', NULL, NULL, 1, '388556', '2026-04-22 21:41:10', NULL, NULL, NULL),
+(38, 'PLSNHS-2026-0000001', 'Kian', 'B', 'Victorillo', '2000-03-09', 'Male', 'Kian B Victorillo', 'johnmicoleiii@gmail.com', NULL, '$2y$10$I9rDB4LxGOQOJASh456Pfubc0.N.8JY/QLLvv88vkhYENUeOfpTCm', 'Student', 'approved', 0, NULL, 0, NULL, 7, '2026-04-22 19:54:04', NULL, '2026-04-22 19:52:17', 'uploads/profile_pictures/student_38_1776892551.png', NULL, NULL, 1, NULL, NULL, NULL, NULL, NULL),
+(39, 'PLSNHS-TCH-000001', NULL, NULL, NULL, NULL, NULL, 'Ashly Esconde', 'okayjustbe8@gmail.com', '', '$2y$10$pDMqZyA0SB9P4ir0VvZtR.axDqnXMDk0WA7YbD9k1.LlfJvySw542', 'Teacher', 'approved', 0, NULL, 0, NULL, NULL, NULL, NULL, '2026-04-22 19:55:59', 'uploads/profile_pictures/teacher_39_1776888065.png', NULL, NULL, 0, NULL, NULL, NULL, NULL, NULL),
+(41, NULL, 'Jaype', 'D', 'Del Socorro', '2000-07-07', 'Male', 'Jaype D Del Socorro', 'hahagwapoko23@gmail.com', NULL, '$2y$10$lA2dB/Q0j1wekc6i.tm.a.zxVdC07klrtAe5vmeIsOdQ2mIcEtajC', 'Student', 'approved', 0, NULL, 0, NULL, 7, '2026-04-23 06:38:26', NULL, '2026-04-23 06:35:08', NULL, NULL, NULL, 1, NULL, NULL, NULL, NULL, NULL),
+(44, 'PLSNHS-RGR-00001', NULL, NULL, NULL, NULL, NULL, 'Angielica Sasuman', 'jhnmicole@gmail.com', NULL, '$2y$10$hjjgzNks3B/r2MjpeXI5C.h8S.9LQ8PxF15kVnXnRwf0A4Xda9ngm', 'Registrar', 'approved', 0, NULL, 0, NULL, NULL, NULL, NULL, '2026-04-23 22:13:51', NULL, NULL, NULL, 0, NULL, NULL, NULL, NULL, NULL);
 
 --
 -- Indexes for dumped tables
 --
-
---
--- Indexes for table `attendance`
---
-ALTER TABLE `attendance`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `student_id` (`student_id`),
-  ADD KEY `subject_id` (`subject_id`);
 
 --
 -- Indexes for table `chatbot_knowledge`
@@ -630,6 +707,15 @@ ALTER TABLE `teacher_attendance`
   ADD KEY `teacher_id` (`teacher_id`);
 
 --
+-- Indexes for table `teacher_subjects`
+--
+ALTER TABLE `teacher_subjects`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `teacher_id` (`teacher_id`),
+  ADD KEY `subject_id` (`subject_id`),
+  ADD KEY `section_id` (`section_id`);
+
+--
 -- Indexes for table `time_slots`
 --
 ALTER TABLE `time_slots`
@@ -651,12 +737,6 @@ ALTER TABLE `users`
 --
 
 --
--- AUTO_INCREMENT for table `attendance`
---
-ALTER TABLE `attendance`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
-
---
 -- AUTO_INCREMENT for table `chatbot_knowledge`
 --
 ALTER TABLE `chatbot_knowledge`
@@ -672,7 +752,7 @@ ALTER TABLE `chatbot_logs`
 -- AUTO_INCREMENT for table `class_schedules`
 --
 ALTER TABLE `class_schedules`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
 
 --
 -- AUTO_INCREMENT for table `days_of_week`
@@ -684,7 +764,7 @@ ALTER TABLE `days_of_week`
 -- AUTO_INCREMENT for table `enrollments`
 --
 ALTER TABLE `enrollments`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=25;
 
 --
 -- AUTO_INCREMENT for table `enrollment_requirements`
@@ -696,7 +776,7 @@ ALTER TABLE `enrollment_requirements`
 -- AUTO_INCREMENT for table `grades`
 --
 ALTER TABLE `grades`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT for table `grade_levels`
@@ -708,13 +788,13 @@ ALTER TABLE `grade_levels`
 -- AUTO_INCREMENT for table `notifications`
 --
 ALTER TABLE `notifications`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=46;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=232;
 
 --
 -- AUTO_INCREMENT for table `sections`
 --
 ALTER TABLE `sections`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `strands`
@@ -726,13 +806,19 @@ ALTER TABLE `strands`
 -- AUTO_INCREMENT for table `subjects`
 --
 ALTER TABLE `subjects`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=101;
 
 --
 -- AUTO_INCREMENT for table `teacher_attendance`
 --
 ALTER TABLE `teacher_attendance`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=44;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=49;
+
+--
+-- AUTO_INCREMENT for table `teacher_subjects`
+--
+ALTER TABLE `teacher_subjects`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `time_slots`
@@ -744,18 +830,11 @@ ALTER TABLE `time_slots`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=45;
 
 --
 -- Constraints for dumped tables
 --
-
---
--- Constraints for table `attendance`
---
-ALTER TABLE `attendance`
-  ADD CONSTRAINT `attendance_ibfk_1` FOREIGN KEY (`student_id`) REFERENCES `users` (`id`),
-  ADD CONSTRAINT `attendance_ibfk_2` FOREIGN KEY (`subject_id`) REFERENCES `subjects` (`id`);
 
 --
 -- Constraints for table `class_schedules`

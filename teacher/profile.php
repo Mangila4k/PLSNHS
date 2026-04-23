@@ -817,14 +817,6 @@ $days_active = floor((time() - strtotime($account_created)) / (60 * 60 * 24));
                                 <input type="text" name="fullname" value="<?php echo htmlspecialchars($teacher['fullname']); ?>" required>
                             </div>
 
-                            <div class="form-group">
-                                <label>Employee ID</label>
-                                <input type="text" name="id_number" value="<?php echo htmlspecialchars($teacher['id_number'] ?? ''); ?>" placeholder="Enter your employee ID">
-                                <div class="form-hint">
-                                    <i class="fas fa-info-circle"></i> Employee ID is optional
-                                </div>
-                            </div>
-
                             <button type="submit" name="update_profile" class="btn-submit">
                                 <i class="fas fa-save"></i> Update Profile
                             </button>

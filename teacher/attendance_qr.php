@@ -756,7 +756,5 @@ $ph_date_display = $ph_time->format('F d, Y');
             });
         }, 5000);
     </script>
-    
-    <?php include('../includes/chatbot_widget_teacher.php'); ?>
 </body>
 </html>

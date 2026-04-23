@@ -532,7 +532,5 @@ $attendance_count = 0;
             });
         }, 5000);
     </script>
-    
-    <?php include('../includes/chatbot_widget_teacher.php'); ?>
 </body>
 </html>

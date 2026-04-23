@@ -42,13 +42,11 @@ if(isset($_POST['add_subject'])) {
     if(empty($subject_name) || empty($grade_id)) {
         $error_message = "Please fill in all required fields.";
     } 
-    // Check strand requirement for Grade 11-12 (IDs 5 and 6)
     else if(($grade_id == 5 || $grade_id == 6) && empty($strand)) {
         $error_message = "Strand is required for Senior High School subjects (Grades 11-12). Please select TVL-Cookery, HUMMS, or GAS.";
     }
     else {
         try {
-            // Check if subject already exists (with strand for SHS)
             if($grade_id == 5 || $grade_id == 6) {
                 $check = $conn->prepare("SELECT id FROM subjects WHERE subject_name = ? AND grade_id = ? AND strand = ?");
                 $check->execute([$subject_name, $grade_id, $strand]);
@@ -60,7 +58,6 @@ if(isset($_POST['add_subject'])) {
             if($check->rowCount() > 0) {
                 $error_message = "Subject with this name already exists for this grade level" . (($grade_id == 5 || $grade_id == 6) ? " and strand." : ".");
             } else {
-                // Insert with or without strand
                 if($grade_id == 5 || $grade_id == 6) {
                     $insert = $conn->prepare("INSERT INTO subjects (subject_name, grade_id, description, strand) VALUES (?, ?, ?, ?)");
                     $insert->execute([$subject_name, $grade_id, $description, $strand]);
@@ -86,9 +83,8 @@ if(isset($_POST['edit_subject'])) {
     $description = trim($_POST['description']);
     $strand = isset($_POST['strand']) ? trim($_POST['strand']) : '';
     
-    // Check strand requirement for Grade 11-12
     if(($grade_id == 5 || $grade_id == 6) && empty($strand)) {
-        $error_message = "Strand is required for Senior High School subjects. Please select TVL-Cookery, HUMMS, or GAS.";
+        $error_message = "Strand is required for Senior High School subjects.";
     } else {
         try {
             if($grade_id == 5 || $grade_id == 6) {
@@ -129,6 +125,7 @@ if(isset($_GET['delete'])) {
 // GET FILTER PARAMETERS
 // ============================================
 $grade_filter = isset($_GET['grade']) ? $_GET['grade'] : '';
+$strand_filter = isset($_GET['strand']) ? $_GET['strand'] : '';
 $search_query = isset($_GET['search']) ? $_GET['search'] : '';
 
 // Build the query
@@ -146,29 +143,49 @@ if(!empty($grade_filter)) {
     $params[] = $grade_filter;
 }
 
+if(!empty($strand_filter) && ($grade_filter == 5 || $grade_filter == 6)) {
+    $query .= " AND s.strand = ?";
+    $params[] = $strand_filter;
+}
+
 if(!empty($search_query)) {
     $query .= " AND (s.subject_name LIKE ?)";
     $params[] = "%$search_query%";
 }
 
-$query .= " ORDER BY g.id, s.subject_name";
+$query .= " ORDER BY g.id, s.strand, s.subject_name";
 
 $stmt = $conn->prepare($query);
 $stmt->execute($params);
 $subjects = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-// Group subjects by grade level
-$subjects_by_grade = [];
+// Group subjects by grade level AND strand for SHS
+$subjects_by_grade_strand = [];
 foreach($subjects as $subject) {
-    $grade_name = $subject['grade_name'];
     $grade_id = $subject['grade_id'];
-    if(!isset($subjects_by_grade[$grade_id])) {
-        $subjects_by_grade[$grade_id] = [
-            'grade_name' => $grade_name,
-            'subjects' => []
-        ];
+    $grade_name = $subject['grade_name'];
+    
+    if($grade_id == 5 || $grade_id == 6) {
+        $strand = $subject['strand'] ?: 'Unspecified';
+        if(!isset($subjects_by_grade_strand[$grade_id])) {
+            $subjects_by_grade_strand[$grade_id] = [
+                'grade_name' => $grade_name,
+                'strands' => []
+            ];
+        }
+        if(!isset($subjects_by_grade_strand[$grade_id]['strands'][$strand])) {
+            $subjects_by_grade_strand[$grade_id]['strands'][$strand] = [];
+        }
+        $subjects_by_grade_strand[$grade_id]['strands'][$strand][] = $subject;
+    } else {
+        if(!isset($subjects_by_grade_strand[$grade_id])) {
+            $subjects_by_grade_strand[$grade_id] = [
+                'grade_name' => $grade_name,
+                'subjects' => []
+            ];
+        }
+        $subjects_by_grade_strand[$grade_id]['subjects'][] = $subject;
     }
-    $subjects_by_grade[$grade_id]['subjects'][] = $subject;
 }
 
 // Get statistics
@@ -203,6 +220,9 @@ foreach($grade_counts as $gc) {
         $shs_count += $gc['subject_count'];
     }
 }
+
+$strand_options = ['TVL-Cookery', 'HUMMS', 'GAS'];
+$grade_display_names = ['Grade 7', 'Grade 8', 'Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'];
 ?>
 
 <!DOCTYPE html>
@@ -249,6 +269,120 @@ foreach($grade_counts as $gc) {
         .form-hint i {
             margin-right: 4px;
             color: #0B4F2E;
+        }
+        
+        /* Strand section styles - each strand has its own table */
+        .strand-subject-section {
+            margin: 15px;
+            border: 1px solid #eef2f6;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #fafbfc;
+        }
+        
+        .strand-subject-header {
+            background: #f1f5f9;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .strand-subject-header:hover {
+            background: #e9ecef;
+        }
+        
+        .strand-subject-header i:first-child {
+            font-size: 18px;
+            color: #0B4F2E;
+        }
+        
+        .strand-subject-header h4 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1e293b;
+            margin: 0;
+            flex: 1;
+        }
+        
+        .strand-subject-header .badge {
+            background: #0B4F2E;
+            color: white;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+        
+        .strand-subject-toggle {
+            font-size: 14px;
+            color: #64748b;
+            transition: transform 0.3s ease;
+        }
+        
+        .strand-subject-toggle.rotated {
+            transform: rotate(-90deg);
+        }
+        
+        .strand-subject-content {
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .strand-subject-content.collapsed {
+            display: none;
+        }
+        
+        /* TVL specific color */
+        .strand-subject-header[data-strand="TVL-Cookery"] i:first-child {
+            color: #1b5f06ff;
+        }
+        
+        /* HUMMS specific color */
+        .strand-subject-header[data-strand="HUMMS"] i:first-child {
+            color: #37911cff;
+        }
+        
+        /* GAS specific color */
+        .strand-subject-header[data-strand="GAS"] i:first-child {
+            color: #4fb131ff;
+        }
+        
+        /* Subject table inside strand */
+        .strand-table-wrapper {
+            padding: 10px 15px;
+        }
+        
+        .strand-subject-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .strand-subject-table th {
+            background: #f8f9fa;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #495057;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .strand-subject-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f1f3f5;
+            vertical-align: middle;
+        }
+        
+        .strand-subject-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .strand-subject-table tr:hover {
+            background: #f8f9fa;
         }
     </style>
 </head>
@@ -319,7 +453,7 @@ foreach($grade_counts as $gc) {
         <div class="page-header">
             <div>
                 <h1>Subjects Management</h1>
-                <p>Manage subjects offered per grade level (Grade 7 - Grade 12)</p>
+                <p>Manage subjects offered per grade level | SHS subjects organized by strand (TVL, HUMMS, GAS)</p>
             </div>
         </div>
 
@@ -357,24 +491,19 @@ foreach($grade_counts as $gc) {
 
         <!-- Grade Level Quick Navigation -->
         <div class="grade-cards">
-            <?php 
-            $grade_display_names = ['Grade 7', 'Grade 8', 'Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'];
-            foreach($grade_levels as $index => $grade): 
-                if($grade['id'] >= 1 && $grade['id'] <= 6):
-            ?>
+            <?php foreach($grade_levels as $index => $grade): ?>
+                <?php if($grade['id'] >= 1 && $grade['id'] <= 6): ?>
                 <a href="?grade=<?php echo $grade['id']; ?>" class="grade-card <?php echo $grade_filter == $grade['id'] ? 'active' : ''; ?>">
                     <div class="grade-number"><?php echo $grade_display_names[$index]; ?></div>
                     <div class="grade-name"><?php echo htmlspecialchars($grade['grade_name']); ?></div>
                 </a>
-            <?php 
-                endif;
-            endforeach; 
-            ?>
+                <?php endif; ?>
+            <?php endforeach; ?>
         </div>
 
-        <!-- Actions -->
+        <!-- Actions Bar with Strand Filter -->
         <div class="actions-bar">
-            <form method="GET" action="" id="filterForm" style="display: flex; gap: 15px; flex-wrap: wrap; align-items: center;">
+            <form method="GET" action="" id="filterForm">
                 <div class="filter-group">
                     <select name="grade" class="filter-select" id="gradeSelect">
                         <option value="">All Grades (7-12)</option>
@@ -386,6 +515,18 @@ foreach($grade_counts as $gc) {
                             <?php endif; ?>
                         <?php endforeach; ?>
                     </select>
+                    
+                    <div class="strand-filter-group" id="strandFilterGroup" style="display: <?php echo ($grade_filter == 5 || $grade_filter == 6) ? 'inline-block' : 'none'; ?>;">
+                        <select name="strand" class="filter-select" id="strandSelect">
+                            <option value="">All Strands</option>
+                            <?php foreach($strand_options as $strand): ?>
+                                <option value="<?php echo $strand; ?>" <?php echo ($strand_filter == $strand) ? 'selected' : ''; ?>>
+                                    <?php echo htmlspecialchars($strand); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    
                     <button type="submit" class="btn-filter"><i class="fas fa-filter"></i> Apply</button>
                     <a href="subjects.php" class="btn-reset"><i class="fas fa-redo-alt"></i> Reset</a>
                 </div>
@@ -397,69 +538,127 @@ foreach($grade_counts as $gc) {
             <button class="btn-add" onclick="openAddModal()"><i class="fas fa-plus-circle"></i> Add New Subject</button>
         </div>
 
-        <!-- Subjects by Grade Level -->
-        <?php if(count($subjects_by_grade) > 0): ?>
-            <?php 
-            $grade_order = [1 => 'Grade 7', 2 => 'Grade 8', 3 => 'Grade 9', 4 => 'Grade 10', 5 => 'Grade 11', 6 => 'Grade 12'];
-            foreach($grade_order as $grade_id => $grade_display):
-                if(isset($subjects_by_grade[$grade_id])):
-                    $grade_data = $subjects_by_grade[$grade_id];
-            ?>
-                <div class="grade-section">
-                    <div class="grade-section-header" onclick="toggleGradeSection(this)">
-                        <h2><i class="fas fa-layer-group"></i> <?php echo $grade_display; ?> - <?php echo $grade_data['grade_name']; ?></h2>
-                        <div style="display: flex; gap: 15px; align-items: center;">
-                            <span class="badge"><?php echo count($grade_data['subjects']); ?> Subjects</span>
-                            <i class="fas fa-chevron-down toggle-icon"></i>
+        <!-- Subjects by Grade Level with Strand Grouping for SHS -->
+        <?php if(count($subjects_by_grade_strand) > 0): ?>
+            <?php for($grade_id = 1; $grade_id <= 6; $grade_id++): ?>
+                <?php if(isset($subjects_by_grade_strand[$grade_id])): ?>
+                    <?php $grade_data = $subjects_by_grade_strand[$grade_id]; ?>
+                    <div class="grade-section">
+                        <div class="grade-section-header" onclick="toggleGradeSection(this)">
+                            <h2><i class="fas fa-layer-group"></i> <?php echo $grade_display_names[$grade_id-1]; ?> - <?php echo $grade_data['grade_name']; ?></h2>
+                            <div style="display: flex; gap: 15px; align-items: center;">
+                                <?php if($grade_id == 5 || $grade_id == 6): ?>
+                                    <span class="badge"><?php echo count($grade_data['strands']); ?> Strands</span>
+                                <?php else: ?>
+                                    <span class="badge"><?php echo count($grade_data['subjects']); ?> Subjects</span>
+                                <?php endif; ?>
+                                <i class="fas fa-chevron-down toggle-icon"></i>
+                            </div>
                         </div>
-                    </div>
-                    <div class="grade-section-content">
-                        <table class="subjects-table">
-                            <thead>
-                                <tr><th>Subject</th><th>Actions</th></tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach($grade_data['subjects'] as $subject): ?>
-                                    <tr>
-                                        <td>
-                                            <div class="subject-info">
-                                                <div class="subject-icon"><i class="fas fa-book-open"></i></div>
-                                                <div class="subject-details">
-                                                    <h4><?php echo htmlspecialchars($subject['subject_name']); ?></h4>
-                                                    <?php if(!empty($subject['strand'])): ?>
-                                                        <span class="strand-badge">
-                                                            <i class="fas fa-tag"></i> <?php echo htmlspecialchars($subject['strand']); ?>
-                                                        </span>
-                                                    <?php endif; ?>
-                                                    <?php if(!empty($subject['description'])): ?>
-                                                        <span class="description-text"><?php echo htmlspecialchars(substr($subject['description'], 0, 50)); ?></span>
-                                                    <?php endif; ?>
+                        <div class="grade-section-content">
+                            <?php if($grade_id == 5 || $grade_id == 6): ?>
+                                <!-- SHS - Each strand has its own separate table -->
+                                <?php foreach($strand_options as $strand_name): ?>
+                                    <?php if(isset($grade_data['strands'][$strand_name]) && count($grade_data['strands'][$strand_name]) > 0): ?>
+                                        <div class="strand-subject-section">
+                                            <div class="strand-subject-header" data-strand="<?php echo $strand_name; ?>" onclick="toggleStrandSection(this)">
+                                                <i class="fas fa-tag"></i>
+                                                <h4><?php echo htmlspecialchars($strand_name); ?> Strand</h4>
+                                                <span class="badge"><?php echo count($grade_data['strands'][$strand_name]); ?> Subjects</span>
+                                                <i class="fas fa-chevron-down strand-subject-toggle"></i>
+                                            </div>
+                                            <div class="strand-subject-content">
+                                                <div class="strand-table-wrapper">
+                                                    <table class="strand-subject-table">
+                                                        <thead>
+                                                            <tr>
+                                                                <th width="70%">Subject</th>
+                                                                <th width="30%">Actions</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <?php foreach($grade_data['strands'][$strand_name] as $subject): ?>
+                                                                 <tr>
+                                                                     <td>
+                                                                        <div class="subject-info">
+                                                                            <div class="subject-icon"><i class="fas fa-book-open"></i></div>
+                                                                            <div class="subject-details">
+                                                                                <h4><?php echo htmlspecialchars($subject['subject_name']); ?></h4>
+                                                                                <?php if(!empty($subject['description'])): ?>
+                                                                                    <span class="description-text"><?php echo htmlspecialchars(substr($subject['description'], 0, 50)); ?></span>
+                                                                                <?php endif; ?>
+                                                                            </div>
+                                                                        </div>
+                                                                    </td>
+                                                                    <td>
+                                                                        <div class="action-btns">
+                                                                            <button onclick="viewSubject(<?php echo $subject['id']; ?>)" class="action-btn view" title="View">
+                                                                                <i class="fas fa-eye"></i>
+                                                                            </button>
+                                                                            <button onclick="openEditModal(<?php echo $subject['id']; ?>)" class="action-btn edit" title="Edit">
+                                                                                <i class="fas fa-edit"></i>
+                                                                            </button>
+                                                                            <a href="?delete=<?php echo $subject['id']; ?>" class="action-btn delete" onclick="return confirm('Delete this subject?')" title="Delete">
+                                                                                <i class="fas fa-trash"></i>
+                                                                            </a>
+                                                                        </div>
+                                                                    </td>
+                                                                 </tr>
+                                                            <?php endforeach; ?>
+                                                        </tbody>
+                                                     </table>
                                                 </div>
                                             </div>
-                                        </td>
-                                        <td>
-                                            <div class="action-btns">
-                                                <button onclick="viewSubject(<?php echo $subject['id']; ?>)" class="action-btn view" title="View">
-                                                    <i class="fas fa-eye"></i>
-                                                </button>
-                                                <button onclick="openEditModal(<?php echo $subject['id']; ?>)" class="action-btn edit" title="Edit">
-                                                    <i class="fas fa-edit"></i>
-                                                </button>
-                                                <a href="?delete=<?php echo $subject['id']; ?>" class="action-btn delete" onclick="return confirm('Delete this subject?')" title="Delete">
-                                                    <i class="fas fa-trash"></i>
-                                                </a>
-                                            </div>
-                                        </td>
-                                    </tr>
+                                        </div>
+                                    <?php endif; ?>
                                 <?php endforeach; ?>
-                            </tbody>
-                        </table>
+                            <?php else: ?>
+                                <!-- JHS - Single table for all subjects in the grade -->
+                                <div class="strand-table-wrapper">
+                                    <table class="strand-subject-table">
+                                        <thead>
+                                            <tr>
+                                                <th width="70%">Subject</th>
+                                                <th width="30%">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <?php foreach($grade_data['subjects'] as $subject): ?>
+                                                 <tr>
+                                                     <td>
+                                                        <div class="subject-info">
+                                                            <div class="subject-icon"><i class="fas fa-book-open"></i></div>
+                                                            <div class="subject-details">
+                                                                <h4><?php echo htmlspecialchars($subject['subject_name']); ?></h4>
+                                                                <?php if(!empty($subject['description'])): ?>
+                                                                    <span class="description-text"><?php echo htmlspecialchars(substr($subject['description'], 0, 50)); ?></span>
+                                                                <?php endif; ?>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <div class="action-btns">
+                                                            <button onclick="viewSubject(<?php echo $subject['id']; ?>)" class="action-btn view" title="View">
+                                                                <i class="fas fa-eye"></i>
+                                                            </button>
+                                                            <button onclick="openEditModal(<?php echo $subject['id']; ?>)" class="action-btn edit" title="Edit">
+                                                                <i class="fas fa-edit"></i>
+                                                            </button>
+                                                            <a href="?delete=<?php echo $subject['id']; ?>" class="action-btn delete" onclick="return confirm('Delete this subject?')" title="Delete">
+                                                                <i class="fas fa-trash"></i>
+                                                            </a>
+                                                        </div>
+                                                    </td>
+                                                 </tr>
+                                            <?php endforeach; ?>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            <?php endif; ?>
+                        </div>
                     </div>
-                </div>
-            <?php 
-                endif;
-            endforeach; 
-            ?>
+                <?php endif; ?>
+            <?php endfor; ?>
         <?php else: ?>
             <div class="grade-section">
                 <div class="no-data">
@@ -580,9 +779,7 @@ foreach($grade_counts as $gc) {
                 <h3><i class="fas fa-info-circle"></i> Subject Details</h3>
                 <button class="close-modal" onclick="closeViewModal()">&times;</button>
             </div>
-            <div class="modal-body" id="viewContent">
-                <!-- Content loaded via JS -->
-            </div>
+            <div class="modal-body" id="viewContent"></div>
             <div class="modal-footer">
                 <button type="button" class="btn-cancel" onclick="closeViewModal()">Close</button>
             </div>
@@ -591,7 +788,6 @@ foreach($grade_counts as $gc) {
 
     <!-- JavaScript -->
     <script>
-        // Pass PHP data to JavaScript
         const subjectData = {
             subjects: <?php echo json_encode($subjects); ?>,
             gradeLevels: <?php 
@@ -603,69 +799,7 @@ foreach($grade_counts as $gc) {
             ?>
         };
         
-        // ============================================
-        // TOGGLE GRADE SECTION FUNCTION
-        // ============================================
-        function toggleGradeSection(element) {
-            const gradeSection = element.closest('.grade-section');
-            const content = gradeSection.querySelector('.grade-section-content');
-            const icon = element.querySelector('.toggle-icon');
-            
-            if (content.classList.contains('collapsed')) {
-                content.classList.remove('collapsed');
-                if (icon) icon.classList.remove('rotated');
-            } else {
-                content.classList.add('collapsed');
-                if (icon) icon.classList.add('rotated');
-            }
-        }
-        
-        // ============================================
-        // STRAND FIELD TOGGLE FUNCTIONS
-        // ============================================
-        function toggleAddStrandField() {
-            const gradeSelect = document.getElementById('add_grade_id');
-            const strandGroup = document.getElementById('add_strand_group');
-            const strandSelect = document.getElementById('add_strand');
-            
-            if (gradeSelect && strandGroup) {
-                const gradeId = parseInt(gradeSelect.value);
-                if (gradeId === 5 || gradeId === 6) {
-                    strandGroup.style.display = 'block';
-                    if (strandSelect) strandSelect.required = true;
-                } else {
-                    strandGroup.style.display = 'none';
-                    if (strandSelect) {
-                        strandSelect.required = false;
-                        strandSelect.value = '';
-                    }
-                }
-            }
-        }
-        
-        function toggleEditStrandField() {
-            const gradeSelect = document.getElementById('edit_grade_id');
-            const strandGroup = document.getElementById('edit_strand_group');
-            const strandSelect = document.getElementById('edit_strand');
-            
-            if (gradeSelect && strandGroup) {
-                const gradeId = parseInt(gradeSelect.value);
-                if (gradeId === 5 || gradeId === 6) {
-                    strandGroup.style.display = 'block';
-                    if (strandSelect) strandSelect.required = true;
-                } else {
-                    strandGroup.style.display = 'none';
-                    if (strandSelect) {
-                        strandSelect.required = false;
-                        strandSelect.value = '';
-                    }
-                }
-            }
-        }
-        
-        // ============================================
-        // MODAL FUNCTIONS
-        // ============================================
+        // Modal functions
         function openAddModal() {
             document.getElementById('addModal').style.display = 'flex';
             const form = document.getElementById('addSubjectForm');
@@ -760,9 +894,75 @@ foreach($grade_counts as $gc) {
             return div.innerHTML;
         }
         
-        // ============================================
-        // FORM VALIDATION
-        // ============================================
+        function toggleGradeSection(element) {
+            const gradeSection = element.closest('.grade-section');
+            const content = gradeSection.querySelector('.grade-section-content');
+            const icon = element.querySelector('.toggle-icon');
+            
+            if (content.classList.contains('collapsed')) {
+                content.classList.remove('collapsed');
+                if (icon) icon.classList.remove('rotated');
+            } else {
+                content.classList.add('collapsed');
+                if (icon) icon.classList.add('rotated');
+            }
+        }
+        
+        function toggleStrandSection(element) {
+            const strandSection = element.closest('.strand-subject-section');
+            const content = strandSection.querySelector('.strand-subject-content');
+            const icon = element.querySelector('.strand-subject-toggle');
+            
+            if (content.classList.contains('collapsed')) {
+                content.classList.remove('collapsed');
+                if (icon) icon.classList.remove('rotated');
+            } else {
+                content.classList.add('collapsed');
+                if (icon) icon.classList.add('rotated');
+            }
+        }
+        
+        function toggleAddStrandField() {
+            const gradeSelect = document.getElementById('add_grade_id');
+            const strandGroup = document.getElementById('add_strand_group');
+            const strandSelect = document.getElementById('add_strand');
+            
+            if (gradeSelect && strandGroup) {
+                const gradeId = parseInt(gradeSelect.value);
+                if (gradeId === 5 || gradeId === 6) {
+                    strandGroup.style.display = 'block';
+                    if (strandSelect) strandSelect.required = true;
+                } else {
+                    strandGroup.style.display = 'none';
+                    if (strandSelect) {
+                        strandSelect.required = false;
+                        strandSelect.value = '';
+                    }
+                }
+            }
+        }
+        
+        function toggleEditStrandField() {
+            const gradeSelect = document.getElementById('edit_grade_id');
+            const strandGroup = document.getElementById('edit_strand_group');
+            const strandSelect = document.getElementById('edit_strand');
+            
+            if (gradeSelect && strandGroup) {
+                const gradeId = parseInt(gradeSelect.value);
+                if (gradeId === 5 || gradeId === 6) {
+                    strandGroup.style.display = 'block';
+                    if (strandSelect) strandSelect.required = true;
+                } else {
+                    strandGroup.style.display = 'none';
+                    if (strandSelect) {
+                        strandSelect.required = false;
+                        strandSelect.value = '';
+                    }
+                }
+            }
+        }
+        
+        // Form validation
         document.getElementById('addSubjectForm')?.addEventListener('submit', function(e) {
             const gradeId = document.getElementById('add_grade_id')?.value;
             const strand = document.getElementById('add_strand')?.value;
@@ -791,9 +991,7 @@ foreach($grade_counts as $gc) {
             return true;
         });
         
-        // ============================================
-        // EVENT LISTENERS
-        // ============================================
+        // DOM Event Listeners
         document.addEventListener('DOMContentLoaded', function() {
             // Auto-hide alerts
             setTimeout(() => {
@@ -808,19 +1006,25 @@ foreach($grade_counts as $gc) {
             
             // Add event listeners for strand toggles
             const addGradeSelect = document.getElementById('add_grade_id');
-            if (addGradeSelect) {
-                addGradeSelect.addEventListener('change', toggleAddStrandField);
-            }
+            if (addGradeSelect) addGradeSelect.addEventListener('change', toggleAddStrandField);
             
             const editGradeSelect = document.getElementById('edit_grade_id');
-            if (editGradeSelect) {
-                editGradeSelect.addEventListener('change', toggleEditStrandField);
-            }
+            if (editGradeSelect) editGradeSelect.addEventListener('change', toggleEditStrandField);
             
             // Grade filter auto-submit
             const gradeSelect = document.getElementById('gradeSelect');
+            const strandFilterGroup = document.getElementById('strandFilterGroup');
+            
             if (gradeSelect) {
                 gradeSelect.addEventListener('change', function() {
+                    const gradeId = parseInt(this.value);
+                    if (gradeId === 5 || gradeId === 6) {
+                        if (strandFilterGroup) strandFilterGroup.style.display = 'inline-block';
+                    } else {
+                        if (strandFilterGroup) strandFilterGroup.style.display = 'none';
+                        const strandSelect = document.getElementById('strandSelect');
+                        if (strandSelect) strandSelect.value = '';
+                    }
                     document.getElementById('filterForm').submit();
                 });
             }
@@ -862,6 +1066,14 @@ foreach($grade_counts as $gc) {
                 content.classList.remove('collapsed');
             });
             document.querySelectorAll('.toggle-icon').forEach(icon => {
+                icon.classList.remove('rotated');
+            });
+            
+            // Initialize strand sections as expanded
+            document.querySelectorAll('.strand-subject-content').forEach(content => {
+                content.classList.remove('collapsed');
+            });
+            document.querySelectorAll('.strand-subject-toggle').forEach(icon => {
                 icon.classList.remove('rotated');
             });
         });

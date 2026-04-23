@@ -809,49 +809,6 @@ $sidebar_profile_pic = $_SESSION['user']['profile_picture'] ?? $profile_picture;
                         <?php endif; ?>
                     </div>
 
-                    <!-- 2FA Section -->
-                    <div class="twofa-section">
-                        <h3><i class="fas fa-shield-alt"></i> Two-Factor Authentication</h3>
-                        
-                        <div class="twofa-status">
-                            <div class="status-badge">
-                                <span class="<?php echo $two_factor_enabled ? 'enabled' : 'disabled'; ?>">
-                                    <i class="fas fa-<?php echo $two_factor_enabled ? 'check-circle' : 'times-circle'; ?>"></i>
-                                    <?php echo $two_factor_enabled ? 'Enabled' : 'Disabled'; ?>
-                                </span>
-                            </div>
-                            <?php if($two_factor_last_used): ?>
-                                <div class="last-used">
-                                    <i class="fas fa-clock"></i> Last used: <?php echo date('M d, Y h:i A', strtotime($two_factor_last_used)); ?>
-                                </div>
-                            <?php endif; ?>
-                        </div>
-
-                        <?php if($two_factor_enabled): ?>
-                            <form method="POST" style="display: inline;">
-                                <input type="hidden" name="action" value="disable">
-                                <button type="submit" name="toggle_2fa" class="btn-toggle disable" onclick="return confirm('Are you sure you want to disable Two-Factor Authentication?')">
-                                    <i class="fas fa-times-circle"></i> Disable 2FA
-                                </button>
-                            </form>
-                        <?php else: ?>
-                            <form method="POST" style="display: inline;">
-                                <input type="hidden" name="action" value="enable">
-                                <button type="submit" name="toggle_2fa" class="btn-toggle enable">
-                                    <i class="fas fa-check-circle"></i> Enable 2FA
-                                </button>
-                            </form>
-                        <?php endif; ?>
-
-                        <div class="info-box">
-                            <i class="fas fa-info-circle"></i>
-                            <div>
-                                <strong>What is Two-Factor Authentication?</strong>
-                                <p style="margin-top: 5px;">2FA adds an extra layer of security to your account. When enabled, you'll need to enter a verification code sent to your email after logging in with your password.</p>
-                            </div>
-                        </div>
-                    </div>
-
                     <!-- Edit Profile Form (Name, ID, and Phone) -->
                     <div class="form-card">
                         <h3><i class="fas fa-user-edit"></i> Edit Profile Information</h3>

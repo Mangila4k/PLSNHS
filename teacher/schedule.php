@@ -483,7 +483,5 @@ $free_periods = 40 - $total_classes; // Assuming 40 total periods in a week (8 p
             alert('Week navigation feature coming soon!');
         }
     </script>
-    
-    <?php include('../includes/chatbot_widget_teacher.php'); ?>
 </body>
 </html>

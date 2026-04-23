@@ -235,10 +235,10 @@ $total_users = array_sum($counts);
 // Function to get role badge color
 function getRoleColor($role) {
     switch(strtolower($role)) {
-        case 'admin': return '#dc3545';
-        case 'registrar': return '#fd7e14';
-        case 'teacher': return '#28a745';
-        case 'student': return '#007bff';
+        case 'admin': return '#074d30ff';
+        case 'registrar': return '#1c963bff';
+        case 'teacher': return '#56d674ff';
+        case 'student': return '#558f63ff';
         default: return '#6c757d';
     }
 }

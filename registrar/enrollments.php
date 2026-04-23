@@ -449,10 +449,6 @@ foreach($enrollments as $enrollment) {
                 </select>
                 <button type="submit" class="btn-filter"><i class="fas fa-filter"></i> Apply Filters</button>
                 <a href="enrollments.php" class="btn-reset"><i class="fas fa-redo-alt"></i> Reset</a>
-                <div class="export-buttons">
-                    <button type="button" class="btn-export" id="addEnrollmentBtn"><i class="fas fa-plus-circle"></i> Add</button>
-                    <button type="button" class="btn-export" id="exportExcelBtn"><i class="fas fa-file-excel"></i> Export</button>
-                    <button type="button" class="btn-export" id="printBtn"><i class="fas fa-print"></i> Print</button>
                 </div>
             </form>
         </div>

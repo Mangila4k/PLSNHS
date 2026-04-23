@@ -358,6 +358,9 @@ $is_new_student = !$has_previous_enrollments;
         </main>
     </div>
 
+    <!-- Include Chatbot Widget -->
+    <?php include('../includes/chatbot.php'); ?>
+
     <script>
         // Mobile menu toggle
         const menuToggle = document.getElementById('menuToggle');

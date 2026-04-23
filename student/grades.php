@@ -338,6 +338,9 @@ $grades_data_json = json_encode($grades_data);
         </div>
     </div>
 
+    <!-- Include Chatbot Widget -->
+    <?php include('../includes/chatbot.php'); ?>
+
     <!-- Pass PHP data to JavaScript -->
     <script>
         // Store grades data from PHP
