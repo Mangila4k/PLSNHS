@@ -195,6 +195,7 @@ if(isset($_POST['update_status'])) {
     <!-- CSS Files -->
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/view_enrollment.css">
+    <link rel="stylesheet" href="css/file-modal.css">
 </head>
 <body data-enrollment-id="<?php echo $enrollment_id; ?>" data-student-name="<?php echo htmlspecialchars($enrollment['fullname']); ?>">
     <!-- Mobile Menu Toggle -->
@@ -232,7 +233,7 @@ if(isset($_POST['update_status'])) {
                 <div class="nav-section-title">MAIN MENU</div>
                 <ul class="nav-items">
                     <li><a href="dashboard.php"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
-                    <li><a href="enrollments.php" class="active"><i class="fas fa-file-signature"></i> Enrollments</a></li>
+                    <li><a href="enrollments.php"><i class="fas fa-file-signature"></i> Enrollments</a></li>
                     <li><a href="students.php"><i class="fas fa-user-graduate"></i> Students</a></li>
                     <li><a href="sections.php"><i class="fas fa-layer-group"></i> Sections</a></li>
                     <li><a href="reports.php"><i class="fas fa-chart-bar"></i> Reports</a></li>
@@ -375,7 +376,7 @@ if(isset($_POST['update_status'])) {
                                     <span class="status-submitted">
                                         <i class="fas fa-check-circle"></i> Submitted
                                     </span>
-                                    <a href="../<?php echo $submitted_file; ?>" target="_blank" class="view-doc-link">
+                                    <a href="#" data-file-url="../<?php echo $submitted_file; ?>" class="view-doc-link modal-trigger">
                                         <i class="fas fa-eye"></i> View
                                     </a>
                                 <?php else: ?>
@@ -422,7 +423,7 @@ if(isset($_POST['update_status'])) {
                 <div class="info-item">
                     <div class="info-label"><?php echo $info['label']; ?></div>
                     <div class="info-value">
-                        <a href="../<?php echo $enrollment[$field]; ?>" target="_blank" class="document-link">
+                        <a href="#" data-file-url="../<?php echo $enrollment[$field]; ?>" class="document-link modal-trigger">
                             <i class="fas <?php echo $info['icon']; ?>"></i> View Document
                         </a>
                     </div>
@@ -507,20 +508,20 @@ if(isset($_POST['update_status'])) {
                                                 <?php echo $row['status']; ?>
                                             </span>
                                         <?php endif; ?>
-                                    </td>
-                                    <td><?php echo htmlspecialchars($row['school_year']); ?></td>
-                                    <td><?php echo htmlspecialchars($row['grade_name']); ?></td>
-                                    <td><?php echo $row['strand'] ?: '—'; ?></td>
+                                    </div>
+                                    <td><?php echo htmlspecialchars($row['school_year']); ?></div>
+                                    <td><?php echo htmlspecialchars($row['grade_name']); ?></div>
+                                    <td><?php echo $row['strand'] ?: '—'; ?></div>
                                     <td>
                                         <span class="student-type-badge student-type-<?php echo strtolower($row['student_type'] ?? 'new'); ?>">
                                             <?php echo ucfirst($row['student_type'] ?? 'New'); ?>
                                         </span>
-                                    </td>
-                                    <td><?php echo date('M d, Y', strtotime($row['created_at'])); ?></td>
+                                    </div>
+                                    <td><?php echo date('M d, Y', strtotime($row['created_at'])); ?></div>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
-                    </table>
+                    </div>
                 </div>
             <?php else: ?>
                 <div class="no-data">
@@ -531,6 +532,49 @@ if(isset($_POST['update_status'])) {
         </div>
     </main>
 
+    <!-- ========== FILE PREVIEW MODAL ========== -->
+    <div id="filePreviewModal" class="file-modal">
+        <div class="file-modal-content">
+            <div class="file-modal-header">
+                <div class="file-modal-title">
+                    <i class="fas fa-file-alt"></i>
+                    <span id="modalFileName">File Preview</span>
+                </div>
+                <button class="file-modal-close">&times;</button>
+            </div>
+            <div class="file-modal-body" id="modalBody">
+                <div class="file-loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading file...</p>
+                </div>
+            </div>
+            <div class="file-modal-footer">
+                <a href="#" id="downloadFileBtn" class="file-download-btn" download>
+                    <i class="fas fa-download"></i> Download
+                </a>
+                <button class="file-modal-close-footer">Close</button>
+            </div>
+        </div>
+    </div>
+
     <script src="js/view_enrollment.js"></script>
+    <script src="js/file-modal.js"></script>
+    
+    <script>
+        // Show/hide rejection reason based on status selection
+        document.getElementById('statusSelect')?.addEventListener('change', function() {
+            const rejectionGroup = document.getElementById('rejectionReasonGroup');
+            if (this.value === 'Rejected') {
+                rejectionGroup.style.display = 'block';
+            } else {
+                rejectionGroup.style.display = 'none';
+            }
+        });
+        
+        // Trigger change on page load
+        if (document.getElementById('statusSelect')?.value === 'Rejected') {
+            document.getElementById('rejectionReasonGroup').style.display = 'block';
+        }
+    </script>
 </body>
 </html>

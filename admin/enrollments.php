@@ -537,7 +537,6 @@ foreach($enrollments as $enrollment) {
                                 <th>ID Number</th>
                                 <th>Grade & Strand</th>
                                 <th>School Year</th>
-                                <th>Form 138</th>
                                 <th>Status</th>
                                 <th>Requirements</th>
                                 <th>Date</th>
@@ -589,13 +588,6 @@ foreach($enrollments as $enrollment) {
                                             <?php endif; ?>
                                         </div>
                                         <td><span class="grade-tag"><?php echo htmlspecialchars($enrollment['school_year']); ?></span></div>
-                                        <td>
-                                            <?php if($enrollment['form_138']): ?>
-                                                <a href="../<?php echo $enrollment['form_138']; ?>" target="_blank" class="document-link"><i class="fas fa-file-pdf"></i> View</a>
-                                            <?php else: ?>
-                                                <span class="grade-tag">No file</span>
-                                            <?php endif; ?>
-                                        </div>
                                         <td><span class="badge badge-<?php echo strtolower($enrollment['status']); ?>"><?php echo $enrollment['status']; ?></span></div>
                                         <td>
                                             <?php if($has_missing && $enrollment['status'] == 'Pending'): ?>
@@ -636,7 +628,7 @@ foreach($enrollments as $enrollment) {
                                     </tr>
                                 <?php endforeach; ?>
                             <?php else: ?>
-                                <tr><td colspan="9"><div class="no-data"><i class="fas fa-file-signature"></i><h3>No Enrollments Found</h3></div></div></td></tr>
+                                <tr><td colspan="8"><div class="no-data"><i class="fas fa-file-signature"></i><h3>No Enrollments Found</h3></div></div></td></tr>
                             <?php endif; ?>
                         </tbody>
                     </table>

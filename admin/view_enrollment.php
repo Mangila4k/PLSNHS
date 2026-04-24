@@ -172,6 +172,7 @@ $completion_percentage = $total_requirements > 0 ? round(($submitted_count / $to
     <!-- CSS Files -->
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/view_enrollment.css">
+    <link rel="stylesheet" href="css/file-modal.css">
 </head>
 <body>
     <!-- Mobile Menu Toggle -->
@@ -412,7 +413,7 @@ $completion_percentage = $total_requirements > 0 ? round(($submitted_count / $to
                                 </div>
                                 <?php if($req['file_path']): ?>
                                     <div class="requirement-actions">
-                                        <a href="../<?php echo $req['file_path']; ?>" target="_blank" class="btn-view-file">
+                                        <a href="../<?php echo $req['file_path']; ?>" class="btn-view-file">
                                             <i class="fas fa-eye"></i> View
                                         </a>
                                     </div>
@@ -507,8 +508,8 @@ $completion_percentage = $total_requirements > 0 ? round(($submitted_count / $to
                             <?php foreach($history as $row): ?>
                                 <tr>
                                     <td><?php echo htmlspecialchars($row['school_year']); ?></td>
-                                    <td><?php echo htmlspecialchars($row['grade_name']); ?></td>
-                                    <td><?php echo $row['strand'] ?: '—'; ?></td>
+                                    <td><?php echo htmlspecialchars($row['grade_name']); ?></div>
+                                    <td><?php echo $row['strand'] ?: '—'; ?></div>
                                     <td>
                                         <span class="badge badge-<?php echo strtolower($row['status']); ?>">
                                             <?php echo $row['status']; ?>
@@ -518,7 +519,7 @@ $completion_percentage = $total_requirements > 0 ? round(($submitted_count / $to
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
-                    </div>
+                    </table>
                 </div>
             <?php else: ?>
                 <div class="no-data">
@@ -528,6 +529,31 @@ $completion_percentage = $total_requirements > 0 ? round(($submitted_count / $to
             <?php endif; ?>
         </div>
     </main>
+
+    <!-- ========== FILE PREVIEW MODAL ========== -->
+    <div id="filePreviewModal" class="file-modal">
+        <div class="file-modal-content">
+            <div class="file-modal-header">
+                <div class="file-modal-title">
+                    <i class="fas fa-file-alt"></i>
+                    <span id="modalFileName">File Preview</span>
+                </div>
+                <button class="file-modal-close">&times;</button>
+            </div>
+            <div class="file-modal-body" id="modalBody">
+                <div class="file-loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading file...</p>
+                </div>
+            </div>
+            <div class="file-modal-footer">
+                <a href="#" id="downloadFileBtn" class="file-download-btn" download>
+                    <i class="fas fa-download"></i> Download
+                </a>
+                <button class="file-modal-close-footer">Close</button>
+            </div>
+        </div>
+    </div>
 
     <script>
         // Pass PHP data to JavaScript
@@ -549,5 +575,6 @@ $completion_percentage = $total_requirements > 0 ? round(($submitted_count / $to
 
     <!-- JavaScript Files -->
     <script src="js/view_enrollment.js"></script>
+    <script src="js/file-modal.js"></script>
 </body>
 </html>

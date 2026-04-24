@@ -1,0 +1,374 @@
+/* ========================================
+   FILE PREVIEW MODAL STYLES - REGISTRAR PANEL
+   Author: PLNHS
+   Description: Modal styles for file preview in registrar view
+======================================== */
+
+/* Modal Overlay */
+.file-modal {
+    display: none;
+    position: fixed;
+    z-index: 10000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.85);
+    animation: modalFadeIn 0.3s ease;
+}
+
+@keyframes modalFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* Modal Content */
+.file-modal-content {
+    position: relative;
+    background-color: #fff;
+    margin: 2% auto;
+    padding: 0;
+    width: 90%;
+    max-width: 1200px;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    animation: modalSlideIn 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    max-height: 96vh;
+}
+
+@keyframes modalSlideIn {
+    from {
+        transform: translateY(-50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* Modal Header */
+.file-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 24px;
+    border-bottom: 1px solid #e5e7eb;
+    background: linear-gradient(135deg, #0B4F2E, #0a3d24);
+    border-radius: 16px 16px 0 0;
+}
+
+.file-modal-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: white;
+}
+
+.file-modal-title i {
+    font-size: 1.3rem;
+}
+
+.file-modal-close {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    color: white;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.file-modal-close:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(1.1);
+}
+
+/* Modal Body */
+.file-modal-body {
+    padding: 20px;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 400px;
+    max-height: calc(96vh - 130px);
+    background: #f8fafc;
+}
+
+/* Loading State */
+.file-loading {
+    text-align: center;
+    padding: 80px 20px;
+    color: #64748b;
+}
+
+.file-loading i {
+    font-size: 48px;
+    margin-bottom: 15px;
+    display: block;
+    color: #0B4F2E;
+}
+
+.file-loading p {
+    font-size: 16px;
+    margin: 0;
+}
+
+/* Error State */
+.file-error {
+    text-align: center;
+    padding: 60px 20px;
+    color: #dc2626;
+}
+
+.file-error i {
+    font-size: 48px;
+    margin-bottom: 15px;
+    display: block;
+}
+
+.file-error p {
+    font-size: 16px;
+    margin: 10px 0;
+}
+
+.file-error .file-error-details {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 10px;
+}
+
+/* Image Viewer */
+.file-image-viewer {
+    text-align: center;
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.file-image-viewer img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* PDF Viewer */
+.file-pdf-viewer {
+    width: 100%;
+    height: 70vh;
+    min-height: 500px;
+    border: none;
+    border-radius: 8px;
+    background: #fff;
+}
+
+/* Video Viewer */
+.file-video-viewer {
+    text-align: center;
+    background: #000;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.file-video-viewer video {
+    max-width: 100%;
+    max-height: 70vh;
+    border-radius: 8px;
+}
+
+/* Audio Viewer */
+.file-audio-viewer {
+    text-align: center;
+    padding: 60px 20px;
+    background: #fff;
+    border-radius: 12px;
+}
+
+.file-audio-viewer audio {
+    width: 100%;
+    max-width: 500px;
+    margin: 20px auto;
+}
+
+.file-audio-viewer i {
+    font-size: 64px;
+    color: #0B4F2E;
+    margin-bottom: 20px;
+}
+
+/* Document Viewer (DOC, DOCX, XLS, XLSX, PPT, PPTX) */
+.file-doc-viewer {
+    text-align: center;
+    padding: 60px 20px;
+    background: #fff;
+    border-radius: 12px;
+}
+
+.file-doc-viewer i {
+    font-size: 80px;
+    color: #0B4F2E;
+    margin-bottom: 20px;
+    display: block;
+}
+
+.file-doc-viewer p {
+    color: #475569;
+    margin: 10px 0;
+}
+
+.file-doc-viewer .file-view-note {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 20px;
+}
+
+/* Text Viewer */
+.file-text-viewer {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.file-text-viewer pre {
+    background: #f1f5f9;
+    padding: 20px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #1e293b;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+/* Modal Footer */
+.file-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 16px 24px;
+    border-top: 1px solid #e5e7eb;
+    background: #fff;
+    border-radius: 0 0 16px 16px;
+}
+
+.file-download-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: #0B4F2E;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.file-download-btn:hover {
+    background: #0a3d24;
+    transform: translateY(-2px);
+}
+
+.file-modal-close-footer {
+    padding: 10px 24px;
+    background: #e2e8f0;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    color: #475569;
+    transition: all 0.2s;
+}
+
+.file-modal-close-footer:hover {
+    background: #cbd5e1;
+    transform: translateY(-2px);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .file-modal-content {
+        width: 95%;
+        margin: 5% auto;
+        max-height: 90vh;
+    }
+    
+    .file-modal-header {
+        padding: 12px 16px;
+    }
+    
+    .file-modal-title {
+        font-size: 1rem;
+    }
+    
+    .file-modal-body {
+        padding: 12px;
+        max-height: calc(90vh - 120px);
+    }
+    
+    .file-pdf-viewer {
+        height: 50vh;
+        min-height: 300px;
+    }
+    
+    .file-modal-footer {
+        padding: 12px 16px;
+    }
+    
+    .file-download-btn,
+    .file-modal-close-footer {
+        padding: 8px 16px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .file-modal-footer {
+        flex-direction: column;
+    }
+    
+    .file-download-btn,
+    .file-modal-close-footer {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* Animation for content loading */
+@keyframes contentFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.file-image-viewer,
+.file-pdf-viewer,
+.file-video-viewer,
+.file-audio-viewer,
+.file-doc-viewer,
+.file-text-viewer {
+    animation: contentFadeIn 0.3s ease;
+}

@@ -298,18 +298,6 @@ function shouldShowStrand($grade_name) {
                     </div>
                 </div>
             </div>
-
-            <?php if(!empty($current_enrollment['form_138'])): ?>
-            <div class="info-item full-width">
-                <div class="info-label">Form 138 (Report Card)</div>
-                <div class="info-value">
-                    <i class="fas fa-file-pdf"></i>
-                    <a href="../<?php echo $current_enrollment['form_138']; ?>" target="_blank" class="document-link">
-                        View Document
-                    </a>
-                </div>
-            </div>
-            <?php endif; ?>
         </div>
         <?php endif; ?>
 
